@@ -63,7 +63,7 @@ for(const x of [-78,-54,54,78])for(const z of [-78,-54,54,78]){
  const b=new THREE.Mesh(new THREE.BoxGeometry(w,bh,d),baseMat);b.position.set(x,bh/2,z);scene.add(b);solidBuildings.push({x,z,w,d});
  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.32,d+.5),mat(0x34464b));roof.position.set(x,bh+.15,z);scene.add(roof);
  const crown=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.9,d*.72),mat(0x43535a));crown.position.set(x,bh+.72,z);scene.add(crown);
- const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.045,.09,3.4,6),lamp);antenna.position.set(x+w*.22,bh+2.75,z-d*.2);scene.add(antenna);
+ const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.045,.09,3.4,6),mat(0x263238));antenna.position.set(x+w*.22,bh+2.75,z-d*.2);scene.add(antenna);
  const vent=new THREE.Mesh(new THREE.BoxGeometry(1.35,.85,1.1),mat(0x65777b));vent.position.set(x-w*.22,bh+.72,z+d*.18);scene.add(vent);
  for(let fy=1;fy<bh/3;fy++)for(let col=0;col<Math.floor(w/2.3);col++){const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.05,.08),glass);win.position.set(x-w/2+1.25+col*2.2,fy*2.7,z-d/2-.06);scene.add(win)}
 }
