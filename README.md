@@ -58,3 +58,9 @@ This is an early playable blockout, not a finished realistic game. Some parkour 
 3. Add more outfits, hair, accessories and character customization.
 4. Build a larger optimized city test district and performance-test on Android.
 5. Add secure account-based gem saving and multiplayer only after the movement foundation is stable.
+## Player profile and daily events (local prototype)
+
+- A player profile has a locally generated UrbanFlow ID and editable display name.
+- Players can choose a square-cropped profile photo from their device gallery; it is resized and stored locally in the browser.
+- The Events panel includes one daily lucky-wheel spin with green-gem rewards or cosmetic outfit unlocks. Duplicate outfit rewards convert to 60 green gems.
+- The daily spin status, profile and rewards are stored in local browser storage. They are not synced across devices and are not protected against clock changes or local-storage editing. A live server/account system is required before treating IDs, rewards, friends or events as online/shared features.
