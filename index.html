@@ -215,7 +215,7 @@ const limbs=limbPivots.map(x=>x.pivot);
 // Asset by vinish.dev, CC BY 4.0: https://vinish.dev/free-3d-models/base-bodies
 let playerMixer=null,playerActions={},activePlayerAction='';
 const characterAssetLoader=new GLTFLoader();
-characterAssetLoader.load('https://characters.vinish.dev/h1-base-bodies/man-average.glb',gltf=>{
+function attachRealPlayerModel(gltf){
  const character=gltf.scene;
  const bounds=new THREE.Box3().setFromObject(character);
  character.position.y-=bounds.min.y;
@@ -226,7 +226,11 @@ characterAssetLoader.load('https://characters.vinish.dev/h1-base-bodies/man-aver
  for(const clip of gltf.animations){const key=clip.name.toLowerCase();playerActions[key]=playerMixer.clipAction(clip)}
  const initial=playerActions.idle||gltf.animations[0]&&playerMixer.clipAction(gltf.animations[0]);
  if(initial){initial.play();activePlayerAction='idle'}
-},undefined,error=>{console.warn('ROOFTYX character model unavailable; using built-in fallback rig.',error)});
+}
+characterAssetLoader.load('./assets/rooftyx-player.glb',attachRealPlayerModel,undefined,error=>{
+ console.warn('Bundled ROOFTYX character unavailable; trying hosted fallback.',error);
+ characterAssetLoader.load('https://characters.vinish.dev/h1-base-bodies/man-average.glb',attachRealPlayerModel,undefined,remoteError=>console.warn('ROOFTYX character model unavailable; using built-in fallback rig.',remoteError));
+});
 function updatePlayerAnimation(dt,moving,sprinting){
  if(!playerMixer)return;
  const desired=!onGround?'run':moving?(sprinting?'run':'walk'):'idle';
