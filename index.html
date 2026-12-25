@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>UrbanFlow — Parkour Prototype</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151b;color:#fff;font-family:system-ui, sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#title{position:absolute;top:14px;left:14px;padding:9px 12px;background:#101820bb;border:1px solid #ffffff30;border-radius:12px;font-weight:700;letter-spacing:.08em}
+#hint{position:absolute;top:58px;left:14px;color:#d4e2ec;font-size:12px;text-shadow:0 1px 3px #000}
+#camera{position:absolute;right:14px;top:14px;pointer-events:auto;border:1px solid #ffffff55;border-radius:12px;padding:10px 13px;background:#17232ddd;color:white;font-weight:600}
+#pad{position:absolute;left:18px;bottom:24px;width:142px;height:142px;pointer-events:auto}
+#stick{position:absolute;left:35px;top:35px;width:72px;height:72px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66}
+#nub{position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;background:#d9efffbb}
+#jump{position:absolute;right:22px;bottom:35px;width:76px;height:76px;border-radius:50%;border:2px solid #ffffff88;background:#168acbcc;color:#fff;font-weight:800;pointer-events:auto}
+#status{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;color:#c7d5df;background:#101820aa;padding:5px 9px;border-radius:8px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div id="title">URBANFLOW <span style="color:#72d5ff">/ TEST BUILD 01</span></div>
+ <div id="hint">Move: WASD / touch · Jump: Space / button · Camera: top-right</div>
+ <button id="camera">Third person</button>
+ <div id="pad"><div id="stick"><div id="nub"></div></div></div>
+ <button id="jump">JUMP</button>
+ <div id="status">Prototype: movement and camera test · City blockout</div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.querySelector('#game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9bc4d7); scene.fog=new THREE.Fog(0x9bc4d7,35,115);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); renderer.setSize(innerWidth,innerHeight); root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x4b5260,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-12,25,10);scene.add(sun);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x555e62));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
+const grid=new THREE.GridHelper(220,55,0x7e9298,0x697a80);grid.position.y=-.06;scene.add(grid);
+function block(x,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,h/2,z);scene.add(m);return m}
+for(let i=0;i<9;i++){const x=(i%3-1)*22,z=(Math.floor(i/3)-1)*25;block(x,z,12+((i*7)%5),8+(i*13%18),12, i%2?0x77848a:0x68777f)}
+// low parkour obstacles and platforms
+block(0,-8,5,1.2,2,0xe0a65c);block(5,-13,3,2.2,3,0xd18b50);block(-5,-17,4,3,2,0xb9794d);
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x176b9b));body.position.y=1.05;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),mat(0xe0b58e));head.position.y=1.85;player.add(head);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.48,12),new THREE.MeshBasicMaterial({color:0x172027,transparent:true,opacity:.28}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;player.add(shadow);
+player.position.set(0,0,7);
+let yaw=0,vy=0,onGround=true,first=false;const keys={};
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}});addEventListener('keyup',e=>keys[e.code]=false);
+function jump(){if(onGround){vy=8.2;onGround=false}}
+document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+const camBtn=document.querySelector('#camera');camBtn.onclick=()=>{first=!first;camBtn.textContent=first?'First person':'Third person'};
+let joy={x:0,y:0};const pad=document.querySelector('#pad'),nub=document.querySelector('#nub');let active=false;
+function joyMove(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=42;if(l>max){dx=dx/l*max;dy=dy/l*max}joy.x=dx/max;joy.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
+pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);joyMove(e)});pad.addEventListener('pointermove',e=>{if(active)joyMove(e)});function stop(){active=false;joy={x:0,y:0};nub.style.transform='translate(0,0)'}pad.addEventListener('pointerup',stop);pad.addEventListener('pointercancel',stop);
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x, iz=(keys.KeyS?1:0)-(keys.KeyW?1:0)+joy.y;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}
+const speed=keys.ShiftLeft?9:5.2;const forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(forward.z,0,-forward.x);
+const move=right.multiplyScalar(ix).add(forward.multiplyScalar(iz));if(move.lengthSq()>.001){move.normalize();player.position.addScaledVector(move,speed*dt);yaw=Math.atan2(move.x,move.z);player.rotation.y=yaw}
+vy-=20*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
+player.position.x=THREE.MathUtils.clamp(player.position.x,-45,45);player.position.z=THREE.MathUtils.clamp(player.position.z,-45,45);
+const target=player.position.clone().add(new THREE.Vector3(0,first?1.72:1.35,0));
+if(first){camera.position.copy(target);camera.rotation.set(0,yaw,0)}else{const offset=new THREE.Vector3(0,3.2,-6.5).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target)}
+renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
