@@ -124,7 +124,7 @@ jobs:
           ''')
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           xml = manifest.read_text()
-          xml, count = re.subn(r'(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*)(>)', r'\\1 android:immersive="true"\\2', xml, count=1)
+          xml, count = re.subn(r'(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*)(>)', r'\1 android:immersive="true"\2', xml, count=1)
           if count != 1:
               raise SystemExit("Could not enable immersive mode in AndroidManifest.xml")
           manifest.write_text(xml)
