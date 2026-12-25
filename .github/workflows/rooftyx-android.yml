@@ -1,0 +1,80 @@
+name: Build ROOFTYX Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ROOFTYX
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Restore stable test signing key
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.android"
+          PREVIOUS_RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '([.artifacts[] | select(.name=="rooftyx-debug-signing-key" and .expired==false)] | sort_by(.created_at) | last | .workflow_run.id) // ""')
+          if [ -n "$PREVIOUS_RUN" ]; then
+            mkdir -p "$RUNNER_TEMP/rooftyx-key"
+            gh run download "$PREVIOUS_RUN" --repo "$GITHUB_REPOSITORY" --name rooftopx-debug-signing-key --dir "$RUNNER_TEMP/rooftyx-key"
+            cp "$RUNNER_TEMP/rooftyx-key/debug.keystore" "$HOME/.android/debug.keystore"
+            echo "Restored the existing ROOFTYX test signing key."
+          else
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ROOFTYX Test,O=The Trackers,C=TN"
+            echo "Created the first ROOFTYX test signing key."
+          fi
+          mkdir -p "$RUNNER_TEMP/rooftyx-key-artifact"
+          cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/rooftyx-key-artifact/debug.keystore"
+
+      - name: Install dependencies and bundle the game
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+          sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]+\"/versionName \"1.0.${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
+
+      - name: Build installable APK
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload ROOFTYX APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROOFTYX-Android-v1
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Keep the same signing key for future updates
+        uses: actions/upload-artifact@v4
+        with:
+          name: rooftopx-debug-signing-key
+          path: ${{ runner.temp }}/rooftyx-key-artifact/debug.keystore
+          if-no-files-found: error
+          retention-days: 90
