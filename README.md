@@ -1,26 +1,39 @@
 # UrbanFlow
 
-Realistic open-world parkour game for Android.
+A mobile-first 3D open-city parkour game prototype, built in small testable steps.
 
-## Current prototype
+## Prototype 02
 
-The first browser-playable blockout is in `index.html`. It includes:
-- A lightweight 3D city blockout.
-- A controllable third-person character.
-- Keyboard and on-screen touch movement.
-- Jumping and sprinting.
-- First-person / third-person camera switching.
+The current playable browser prototype is in `index.html`.
 
-## Run it
+- Lightweight Three.js 3D city blockout designed for mobile browsers.
+- Touch joystick and keyboard movement.
+- Sprinting, jumping and simple landing physics.
+- First-person and third-person camera toggle.
+- Contextual VAULT / CLIMB interaction near marked obstacles.
+- Low-poly geometry and capped rendering pixel ratio for modest phones.
 
-Open the repository's `index.html` through a static web host (for example, GitHub Pages) or a local static server. An internet connection is required because Three.js is loaded from a CDN.
+## Controls
 
-## Roadmap
+| Action | Touch | Keyboard |
+|---|---|---|
+| Move | Left virtual joystick | WASD / arrow keys |
+| Sprint | — | Shift |
+| Jump | JUMP | Space |
+| Vault / climb | VAULT near an obstacle | E |
+| Change camera | CAM | C |
 
-1. Improve movement physics and add vaulting, climbing, wall-running and landing rolls.
-2. Replace blockout geometry with a small optimized city test area.
-3. Add character customization.
-4. Explore Android packaging and performance testing.
-5. Add online multiplayer only after the core movement is stable.
+## Run
 
-This is an early prototype, not a finished game.
+Open `index.html` in a modern browser or serve this repository using a static host. An internet connection is required to load Three.js from jsDelivr.
+
+## Development roadmap
+
+1. Improve parkour physics: obstacle detection, vault arcs, ledge grabs, wall runs and landing rolls.
+2. Add a compact optimized city route and checkpoints.
+3. Add character customization and animation states.
+4. Test performance and controls on Android devices.
+5. Investigate Android packaging after the core prototype is stable.
+6. Add online multiplayer only after the movement foundation works.
+
+This is an early prototype, not a finished game. The current VAULT / CLIMB interaction is a simple prototype assist, not yet a full animation-driven parkour system.
