@@ -48,14 +48,14 @@ let worldClock=180,weatherClock=0,currentWeather='CLEAR';const skyDay=new THREE.
 const cloudMaterial=new THREE.MeshStandardMaterial({color:0xe8edf0,transparent:true,opacity:.68,roughness:1,depthWrite:false});const cloudGroups=[];for(let i=0;i<7;i++){const group=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(2.5+(j%2)*.9,8,6),cloudMaterial);puff.position.set((j-1.5)*2.1,(j%2)*.65,Math.sin(j*2)*.8);puff.scale.y=.48;group.add(puff)}group.position.set((i-3)*28,25+(i%3)*5,-55-(i%2)*45);scene.add(group);cloudGroups.push(group)}
 const rainCount=420,rainPositions=new Float32Array(rainCount*3),rainGeometry=new THREE.BufferGeometry();for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*42;rainPositions[i*3+1]=Math.random()*28;rainPositions[i*3+2]=(Math.random()-.5)*42}rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));const rainMaterial=new THREE.PointsMaterial({color:0xb8d9ef,size:.12,transparent:true,opacity:.78,depthWrite:false});const rain=new THREE.Points(rainGeometry,rainMaterial);rain.visible=false;scene.add(rain);
 function updateEnvironment(dt){worldClock+=dt;weatherClock+=dt;const phase=(worldClock%360)/360,angle=phase*Math.PI*2-Math.PI/2,daylight=THREE.MathUtils.clamp((Math.sin(angle)+.12)/.58,0,1);const weather=['CLEAR','CLOUDY','RAIN','FOG'][Math.floor((weatherClock%360)/90)];if(weather!==currentWeather){currentWeather=weather;toast(weather==='RAIN'?'Rain is moving in':weather==='FOG'?'Fog is rolling in':weather==='CLOUDY'?'Clouds are gathering':'The sky is clearing')}const sunrise=Math.max(0,1-Math.abs(phase-.25)*16),sunset=Math.max(0,1-Math.abs(phase-.75)*16);skyColor.copy(skyNight).lerp(skyDay,daylight);if(sunrise>.05||sunset>.05)skyColor.lerp(skyDawn,Math.max(sunrise,sunset)*.55);if(weather==='CLOUDY'||weather==='RAIN'||weather==='FOG')skyColor.lerp(new THREE.Color(0x687985),weather==='FOG'?.52:.28);scene.background.copy(skyColor);scene.fog.color.copy(skyColor);scene.fog.near=weather==='FOG'?18:weather==='RAIN'?32:55;scene.fog.far=weather==='FOG'?85:weather==='RAIN'?135:weather==='CLOUDY'?175:225;hemi.intensity=.28+daylight*(weather==='CLOUDY'?.9:1.55);sun.intensity=.12+daylight*(weather==='CLOUDY'?.8:2.05);sun.position.set(Math.cos(angle)*45,Math.max(-8,Math.sin(angle)*55),18);sun.color.setHex(daylight<.18?0x8aa9d8:0xffedcf);rain.visible=weather==='RAIN';cloudMaterial.color.setHex(weather==='FOG'?0xbac6cc:weather==='RAIN'?0x657887:0xe8edf0);cloudMaterial.opacity=weather==='CLEAR'?.2:weather==='FOG'?.82:.72;for(let i=0;i<cloudGroups.length;i++){const g=cloudGroups[i];g.position.x+=dt*(weather==='RAIN'?1.8:weather==='CLEAR'?.65:1.2);if(g.position.x>115)g.position.x=-115}if(rain.visible){for(let i=0;i<rainCount;i++){const k=i*3;rainPositions[k]+=.8*dt;rainPositions[k+1]-=25*dt;rainPositions[k+2]+=1.4*dt;if(rainPositions[k+1]<0){rainPositions[k]=(Math.random()-.5)*42;rainPositions[k+1]=22+Math.random()*8;rainPositions[k+2]=(Math.random()-.5)*42}}rain.position.set(player.position.x,0,player.position.z);rainGeometry.attributes.position.needsUpdate=true}const hour=Math.floor(phase*24),mins=Math.floor((phase*24-hour)*60);environmentHud.textContent=(daylight>.22?'☀ DAY':'☾ NIGHT')+' · '+String(hour).padStart(2,'0')+':'+String(mins).padStart(2,'0')+' · '+weather}
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(300,300),mat(0x53665e));floor.rotation.x=-Math.PI/2;floor.position.y=-.09;floor.receiveShadow=true;scene.add(floor);const grid=new THREE.GridHelper(300,150,0x82958b,0x71847b);grid.position.y=-.07;scene.add(grid);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(360,360),mat(0x53665e));floor.rotation.x=-Math.PI/2;floor.position.y=-.09;floor.receiveShadow=true;scene.add(floor);const grid=new THREE.GridHelper(360,180,0x82958b,0x71847b);grid.position.y=-.07;scene.add(grid);
 const obstacles=[],solidBuildings=[];
 function block(x,z,w,h,d,color,type='building'){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,h/2,z);scene.add(m);if(type==='building')solidBuildings.push({x,z,w,d});else obstacles.push({x,z,w,h,d,type,mesh:m});return m}
 for(let i=0;i<10;i++){const x=(i-4.5)*13;block(x,-35,9,12+(i%3)*5,9,i%2?0x657b86:0x7c8586);block(x,37,10,16+(i%4)*3,10,0x778b91);block(-48,(i-4.5)*14,9,13+(i%3)*5,9,0x7c8586);block(48,(i-4.5)*14,9,17+(i%3)*4,9,0x657b86)}
 // New outer districts: wider streets, varied skyline, parkland and street lights.
 const road=mat(0x26343a),walkway=mat(0x9a9b91),green=mat(0x365b45),trunk=mat(0x63452e),leaf=mat(0x438451),glass=new THREE.MeshStandardMaterial({color:0x9ed6df,emissive:0x284653,roughness:.25,metalness:.2});
 function strip(x,z,w,d,y,m){const q=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),m);q.position.set(x,y,z);scene.add(q)}
-for(const p of [-66,0,66]){strip(p,0,7,250,.005,road);strip(0,p,250,7,.006,road);strip(p-4.4,0,1.5,250,.015,walkway);strip(p+4.4,0,1.5,250,.015,walkway);strip(0,p-4.4,250,1.5,.015,walkway);strip(0,p+4.4,250,1.5,.015,walkway)}
+for(const p of [-132,-66,0,66,132]){strip(p,0,7,360,.005,road);strip(0,p,360,7,.006,road);strip(p-4.4,0,1.5,360,.015,walkway);strip(p+4.4,0,1.5,360,.015,walkway);strip(0,p-4.4,360,1.5,.015,walkway);strip(0,p+4.4,360,1.5,.015,walkway)}
 let citySeed=8321;function cityRand(){citySeed=(citySeed*1664525+1013904223)>>>0;return citySeed/4294967296}
 const facades=[0x697d83,0x8a8277,0x536b78,0x9a9183,0x53605f,0x7a8790].map(c=>mat(c));
 for(const x of [-78,-54,54,78])for(const z of [-78,-54,54,78]){
@@ -68,6 +68,27 @@ for(const x of [-78,-54,54,78])for(const z of [-78,-54,54,78]){
  for(let fy=1;fy<bh/3;fy++)for(let col=0;col<Math.floor(w/2.3);col++){const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.05,.08),glass);win.position.set(x-w/2+1.25+col*2.2,fy*2.7,z-d/2-.06);scene.add(win)}
 }
 strip(0,91,44,34,.035,green);strip(0,91,3,34,.12,walkway);
+// Expanded skyline district: taller landmark towers around the original parkour core.
+const skylineGlass=new THREE.MeshStandardMaterial({color:0x9bdce8,emissive:0x244e61,roughness:.2,metalness:.22});
+const skylineWindowGeo=new THREE.BoxGeometry(1.15,1.25,.09),skylineWindowMat=new THREE.MeshStandardMaterial({color:0x9bdce8,emissive:0x183d50,roughness:.22,metalness:.18});
+const skylineWindows=new THREE.InstancedMesh(skylineWindowGeo,skylineWindowMat,900);let skylineWindowCount=0;const windowDummy=new THREE.Object3D();
+const districtSites=[[-118,-118],[-82,-118],[-46,-118],[46,-118],[82,-118],[118,-118],[-118,118],[-82,118],[-46,118],[46,118],[82,118],[118,118],[-118,-82],[118,-82],[-118,82],[118,82]];
+for(let i=0;i<districtSites.length;i++){
+ const [x,z]=districtSites[i],w=13+cityRand()*5,d=13+cityRand()*5,bh=28+cityRand()*34;
+ const tower=new THREE.Mesh(new THREE.BoxGeometry(w,bh,d),facades[(i+2)%facades.length]);tower.position.set(x,bh/2,z);scene.add(tower);solidBuildings.push({x,z,w,d});
+ const podium=new THREE.Mesh(new THREE.BoxGeometry(w+1.1,1,d+1.1),mat(0x35464c));podium.position.set(x,.5,z);scene.add(podium);
+ const crown=new THREE.Mesh(new THREE.BoxGeometry(w*.74,1.15,d*.74),mat(0x263a43));crown.position.set(x,bh+.55,z);scene.add(crown);
+ const rooftopUnit=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.4,2.1),mat(0x71858a));rooftopUnit.position.set(x-w*.22,bh+1.25,z+d*.16);scene.add(rooftopUnit);
+ const mast=new THREE.Mesh(new THREE.CylinderGeometry(.045,.09,4.2,6),mat(0x263238));mast.position.set(x+w*.2,bh+2.5,z-d*.2);scene.add(mast);
+ for(let y=3.2;y<bh-2;y+=4.5)for(let col=-1;col<=1;col++){
+  windowDummy.position.set(x+col*4.1,y,z-d/2-.06);windowDummy.rotation.set(0,0,0);windowDummy.scale.set(1,1,1);windowDummy.updateMatrix();if(skylineWindowCount<900)skylineWindows.setMatrixAt(skylineWindowCount++,windowDummy.matrix);
+  windowDummy.position.set(x+w/2+.06,y,z+col*4.1);windowDummy.rotation.set(0,Math.PI/2,0);windowDummy.updateMatrix();if(skylineWindowCount<900)skylineWindows.setMatrixAt(skylineWindowCount++,windowDummy.matrix);
+ }
+}
+skylineWindows.count=skylineWindowCount;skylineWindows.instanceMatrix.needsUpdate=true;scene.add(skylineWindows);
+const rooftopSignMat=new THREE.MeshBasicMaterial({color:0x35f0ba});
+for(const [x,z] of [[-118,-118],[118,118]]){const sign=new THREE.Mesh(new THREE.BoxGeometry(5,.45,.18),rooftopSignMat);sign.position.set(x,35,z-7);scene.add(sign)}
+
 for(let i=0;i<22;i++){const x=-19+(i%8)*5.2,z=78+Math.floor(i/8)*9,s=.75+cityRand()*.45,t=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.23*s,2.3*s,7),trunk);t.position.set(x,1.15*s,z);scene.add(t);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2*s,1),leaf);crown.position.set(x,2.9*s,z);scene.add(crown)}
 const lamp=mat(0x263238),bulbMat=new THREE.MeshBasicMaterial({color:0xffe2a2});for(const axis of ['x','z'])for(const p of [-66,0,66])for(let n=-4;n<=4;n++){const x=axis==='x'?p-5.4:n*22,z=axis==='z'?p-5.4:n*22;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,4.3,7),lamp);pole.position.set(x,2.15,z);scene.add(pole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.15,8,6),bulbMat);bulb.position.set(x+.5,4.15,z);scene.add(bulb)}
 
@@ -206,7 +227,7 @@ beaconBeam.position.y=2.8;waypointBeacon.add(beaconBeam);waypointBeacon.visible=
 const routeGeometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0.2,1)]);
 const routeLine=new THREE.Line(routeGeometry,new THREE.LineDashedMaterial({color:0x6bffd0,dashSize:1.15,gapSize:.65,transparent:true,opacity:.88}));
 routeLine.visible=false;scene.add(routeLine);
-function mapCoords(x,z,w,h){return {x:(x+95)/190*w,y:(z+95)/190*h}}
+function mapCoords(x,z,w,h){return {x:(x+145)/290*w,y:(z+145)/290*h}}
 function drawMap(canvas,large=false){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#193b3e';ctx.fillRect(0,0,w,h);
  ctx.strokeStyle='#52716c';ctx.lineWidth=large?13:4;
@@ -228,7 +249,7 @@ function updateWaypointUI(){
 }
 function setWaypointFromMap(e,canvas){
  const r=canvas.getBoundingClientRect(),px=THREE.MathUtils.clamp((e.clientX-r.left)/r.width,0,1),pz=THREE.MathUtils.clamp((e.clientY-r.top)/r.height,0,1);
- targetWaypoint={x:THREE.MathUtils.clamp(px*190-95,-92,92),z:THREE.MathUtils.clamp(pz*190-95,-92,92)};
+ targetWaypoint={x:THREE.MathUtils.clamp(px*290-145,-140,140),z:THREE.MathUtils.clamp(pz*290-145,-140,140)};
  updateWaypointUI();drawMap(mapMini);drawMap(mapLarge,true);mapFull.classList.remove('open');toast('Destination set · follow the green route');
 }
 mapThumb.onclick=()=>{drawMap(mapLarge,true);mapFull.classList.add('open')};
@@ -271,7 +292,7 @@ else if(!onGround&&fallTime<=0){body.rotation.x=THREE.MathUtils.lerp(body.rotati
 else if(fallTime>0){fallTime-=dt;body.rotation.x=THREE.MathUtils.lerp(body.rotation.x,1.05,.16);body.rotation.z=THREE.MathUtils.lerp(body.rotation.z,.45,.16);limbPivots.forEach(o=>{o.pivot.rotation.x=THREE.MathUtils.lerp(o.pivot.rotation.x,o.type==='arm'?-1.5:1.15,.18);o.pivot.rotation.z=THREE.MathUtils.lerp(o.pivot.rotation.z,o.side*.55,.18)})}
 else if(moving&&onGround&&rollTime<=0&&slideTime<=0&&stateTime<=0){const swing=Math.sin(walk)* (sprinting?.92:.72);limbPivots.forEach(o=>{o.pivot.rotation.x=o.type==='leg'?swing*o.side:-swing*o.side*(sprinting?.92:.72);o.pivot.rotation.z=o.type==='arm'?o.side*(sprinting?.16:.08):0;o.child.rotation.x=o.type==='leg'?Math.max(0,Math.sin(walk+1)*1.05):-.12});body.rotation.x=sprinting?-.25:0;body.rotation.z=THREE.MathUtils.lerp(body.rotation.z,-x*.13,.18);player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-x*.055,.16)}
 else if(!moving&&fallTime<=0){limbPivots.forEach(o=>{o.pivot.rotation.x=THREE.MathUtils.lerp(o.pivot.rotation.x,0,.12);o.pivot.rotation.z=THREE.MathUtils.lerp(o.pivot.rotation.z,0,.12);o.child.rotation.x=THREE.MathUtils.lerp(o.child.rotation.x,0,.12)});body.rotation.x=THREE.MathUtils.lerp(body.rotation.x,0,.12);body.rotation.z=THREE.MathUtils.lerp(body.rotation.z,0,.12);player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,0,.12)}
-player.position.x=THREE.MathUtils.clamp(player.position.x,-92,92);player.position.z=THREE.MathUtils.clamp(player.position.z,-92,92);
+player.position.x=THREE.MathUtils.clamp(player.position.x,-140,140);player.position.z=THREE.MathUtils.clamp(player.position.z,-140,140);
 for(const g of pickups){if(g.visible){g.rotation.y+=dt*1.8;g.position.y=.85+Math.sin(t*.002+g.position.x)*.12;if(g.position.distanceTo(new THREE.Vector3(player.position.x,player.position.y+.8,player.position.z))<1.15){g.visible=false;gems+=10;persist();burst(g.position,0x48ff91,16);toast('+10 green gems')}}}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.v.y-=7*dt;p.m.position.addScaledVector(p.v,dt);p.m.material.opacity=Math.max(0,p.life/.55);if(p.life<=0){scene.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();particles.splice(i,1)}}
 const dir=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y)),desired=third?new THREE.Vector3(player.position.x-dir.x*5,player.position.y+3.1,player.position.z-dir.z*5):new THREE.Vector3(player.position.x,player.position.y+1.58,player.position.z);camBob=THREE.MathUtils.lerp(camBob,moving&&onGround?Math.sin(walk*2)*.045:0,.08);desired.y+=camBob;camera.position.lerp(desired,.14);camera.fov=THREE.MathUtils.lerp(camera.fov,sprinting&&moving&&onGround?76:70,.06);camera.updateProjectionMatrix();camera.lookAt(third?new THREE.Vector3(player.position.x,player.position.y+1.05+camBob,player.position.z):new THREE.Vector3(player.position.x+dir.x*8,player.position.y+1.5,player.position.z+dir.z*8));renderer.render(scene,camera);drawMap(mapMini);updateWaypointUI();requestAnimationFrame(frame)}
