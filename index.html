@@ -238,25 +238,42 @@ function updatePlayerAnimation(dt,moving,sprinting){
  if(next&&activePlayerAction!==desired){const current=playerActions[activePlayerAction];if(current)current.fadeOut(.16);next.reset().fadeIn(.16).play();activePlayerAction=desired}
  playerMixer.update(dt);
 }
-// Ambient city pedestrians: lightweight local NPCs walking along the sidewalks.
+// Living-city pedestrians: varied low-poly civilians with faces, layered clothing and animated limbs.
 const npcPeds=[];
-const npcBodyGeo=new THREE.CapsuleGeometry(.22,.58,4,7),npcHeadGeo=new THREE.SphereGeometry(.17,10,8),npcLegGeo=new THREE.CapsuleGeometry(.075,.34,3,6),npcArmGeo=new THREE.CapsuleGeometry(.055,.32,3,6);
-const npcSkin=mat(0xd6a783),npcPants=mat(0x202b39),npcShirtColors=[0x3d87a8,0xc16a52,0x697f56,0x8a6bb0,0xd0a64c,0x4e6678].map(c=>mat(c));
-function makePedestrian(axis,position,speed,phase){
- const group=new THREE.Group(),shirt=npcShirtColors[npcPeds.length%npcShirtColors.length];
- const torso=new THREE.Mesh(npcBodyGeo,shirt);torso.position.y=1.12;group.add(torso);
- const head=new THREE.Mesh(npcHeadGeo,npcSkin);head.position.y=1.66;group.add(head);
- const legs=[];
+const npcBodyGeo=new THREE.CapsuleGeometry(.235,.56,4,8),npcHeadGeo=new THREE.SphereGeometry(.165,12,10),npcLimbGeo=new THREE.CapsuleGeometry(.072,.34,3,7),npcHandGeo=new THREE.SphereGeometry(.075,8,6),npcShoeGeo=new THREE.BoxGeometry(.17,.105,.29);
+const npcSkinMats=[0xd6a783,0x9c694c,0xf0c7a2,0x704a39].map(c=>mat(c));
+const npcPantMats=[0x202b39,0x38434a,0x252536,0x5b5145].map(c=>mat(c));
+const npcShirtColors=[0x3d87a8,0xc16a52,0x697f56,0x8a6bb0,0xd0a64c,0x4e6678,0x9a5965,0x3c6d68,0xb3a18a,0x45506d].map(c=>mat(c));
+const npcHairMats=[0x191a20,0x49352a,0x77604a,0x252c34].map(c=>mat(c));
+const npcEyeMat=mat(0x20232a),npcSoleMat=mat(0x111820);
+function makePedestrian(axis,position,speed,phase,start=-46){
+ const group=new THREE.Group(),shirt=npcShirtColors[npcPeds.length%npcShirtColors.length],skin=npcSkinMats[npcPeds.length%npcSkinMats.length],pants=npcPantMats[npcPeds.length%npcPantMats.length],hair=npcHairMats[npcPeds.length%npcHairMats.length];
+ const torso=new THREE.Mesh(npcBodyGeo,shirt);torso.position.y=1.13;group.add(torso);
+ const hem=new THREE.Mesh(new THREE.BoxGeometry(.39,.16,.29),shirt);hem.position.set(0,.87,0);group.add(hem);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,.16,8),skin);neck.position.y=1.52;group.add(neck);
+ const head=new THREE.Mesh(npcHeadGeo,skin);head.position.set(0,1.72,.015);group.add(head);
+ const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.17,10,7,0,Math.PI*2,0,Math.PI*.58),hair);hairCap.position.set(0,1.79,-.012);group.add(hairCap);
+ const fringe=new THREE.Mesh(new THREE.BoxGeometry(.22,.07,.12),hair);fringe.position.set(0,1.78,.135);group.add(fringe);
+ for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,6,5),npcEyeMat);eye.position.set(side*.055,1.735,.168);group.add(eye)}
+ const arms=[],legs=[];
  for(const side of [-1,1]){
-  const leg=new THREE.Mesh(npcLegGeo,npcPants);leg.position.set(side*.105,.48,0);group.add(leg);legs.push(leg);
-  const arm=new THREE.Mesh(npcArmGeo,npcSkin);arm.position.set(side*.29,1.12,0);arm.rotation.z=side*.12;group.add(arm);
+  const arm=new THREE.Group();arm.position.set(side*.275,1.34,0);group.add(arm);
+  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.28,3,7),shirt);sleeve.position.y=-.17;arm.add(sleeve);
+  const hand=new THREE.Mesh(npcHandGeo,skin);hand.position.y=-.39;arm.add(hand);arms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.115,.77,0);group.add(leg);
+  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.32,3,7),pants);thigh.position.y=-.19;leg.add(thigh);
+  const shoe=new THREE.Mesh(npcShoeGeo,npcSoleMat);shoe.position.set(0,-.4,.065);leg.add(shoe);legs.push(leg);
  }
- const data={group,axis,min:-55,max:55,speed,phase,legs,direction:phase%2?1:-1};
- if(axis==='z')group.position.set(position,0,phase*17-40);else group.position.set(phase*17-40,0,position);
+ if(npcPeds.length%3===0){const pack=new THREE.Mesh(new THREE.BoxGeometry(.27,.36,.13),mat(0x263d4b));pack.position.set(0,1.2,-.205);group.add(pack)}
+ const data={group,axis,min:-55,max:55,speed,phase,legs,arms,direction:phase%2?1:-1,pause:0,look:0};
+ if(axis==='z')group.position.set(position,0,start);else group.position.set(start,0,position);
  scene.add(group);npcPeds.push(data);
 }
-makePedestrian('z',-4.4,.85,0);makePedestrian('z',4.4,1.05,1);makePedestrian('z',-4.4,.72,2);
-makePedestrian('x',-4.4,.9,3);makePedestrian('x',4.4,1.12,4);makePedestrian('x',-4.4,.78,5);
+makePedestrian('z',-4.4,.85,0,-46);makePedestrian('z',4.4,1.05,1,-27);makePedestrian('z',-4.4,.72,2,-8);
+makePedestrian('x',-4.4,.9,3,10);makePedestrian('x',4.4,1.12,4,29);makePedestrian('x',-4.4,.78,5,47);
+makePedestrian('z',4.4,.92,6,18);makePedestrian('x',4.4,.82,7,-35);
+makePedestrian('z',-4.4,1.02,8,38);makePedestrian('x',-4.4,.74,9,-12);
+makePedestrian('z',4.4,.88,10,-49);makePedestrian('x',4.4,.96,11,52);
 // Lightweight civilian and police AI. Gunshot events can be emitted by the future weapon system.
 let cityAlertUntil=0,cityAlertPosition=null,lastCityAlert=0;
 window.addEventListener('rooftyx:gunshot',e=>{
@@ -278,6 +295,35 @@ function makePoliceCar(){
  return {group:car,red,blue,direction:1,alert:false};
 }
 const policeCar=makePoliceCar();
+// Ambient traffic: compact detailed cars follow marked city lanes independently of the player.
+const trafficCars=[];
+function makeTrafficCar(color,axis,lane,start,speed,phase){
+ const group=new THREE.Group(),paint=mat(color,.48),trim=mat(0x17212a),windows=new THREE.MeshStandardMaterial({color:0x294653,metalness:.22,roughness:.24}),rubber=mat(0x11151a),lampMat=new THREE.MeshBasicMaterial({color:0xffe6b0}),tailMat=new THREE.MeshBasicMaterial({color:0xf0443e});
+ const lower=new THREE.Mesh(new THREE.BoxGeometry(1.72,.48,3.55),paint);lower.position.y=.62;group.add(lower);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.68,.2,1.05),paint);hood.position.set(0,.91,1.15);group.add(hood);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.34,.62,1.72),windows);cabin.position.set(0,1.12,-.25);group.add(cabin);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(1.2,.12,1.3),paint);roof.position.set(0,1.47,-.3);group.add(roof);
+ const bumper=new THREE.Mesh(new THREE.BoxGeometry(1.75,.16,.16),trim);bumper.position.set(0,.43,1.78);group.add(bumper);
+ for(const side of [-1,1]){
+  const headlight=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.07),lampMat);headlight.position.set(side*.59,.76,1.8);group.add(headlight);
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(.2,.12,.07),tailMat);tail.position.set(side*.59,.76,-1.8);group.add(tail);
+ }
+ const wheels=[];
+ for(const x of [-.88,.88])for(const z of [-1.15,1.15]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.16,10),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.34,z);group.add(wheel);wheels.push(wheel)}
+ group.position.set(axis==='x'?start:lane,0,axis==='z'?start:lane);if((axis==='x'&&speed<0)||(axis==='z'&&speed>0))group.rotation.y=Math.PI;
+ scene.add(group);trafficCars.push({group,axis,lane,speed,phase,wheels});
+}
+makeTrafficCar(0x2d7890,'x',-64,-118,5.2,0);makeTrafficCar(0xb6a16f,'x',-68,28,-4.6,1);
+makeTrafficCar(0x9b4d49,'z',-64,112,-5.1,2);makeTrafficCar(0x596c91,'z',-68,-34,4.4,3);
+makeTrafficCar(0x788b80,'x',-2,-90,4.8,4);makeTrafficCar(0x9a9da3,'z',2,86,-4.2,5);
+function updateTraffic(dt){
+ for(const car of trafficCars){
+  if(car.axis==='x'){car.group.position.x+=car.speed*dt;if(car.group.position.x>126)car.group.position.x=-126;if(car.group.position.x< -126)car.group.position.x=126}
+  else{car.group.position.z+=car.speed*dt;if(car.group.position.z>126)car.group.position.z=-126;if(car.group.position.z< -126)car.group.position.z=126}
+  for(const wheel of car.wheels)wheel.rotation.x+=car.speed*dt*1.8;
+ }
+}
+
 function moveToward2D(obj,target,speed,dt){
  const dx=target.x-obj.position.x,dz=target.z-obj.position.z,d=Math.hypot(dx,dz);
  if(d>.25){const step=Math.min(d,speed*dt);obj.position.x+=dx/d*step;obj.position.z+=dz/d*step;obj.rotation.y=Math.atan2(dx,dz)}
@@ -286,18 +332,23 @@ function moveToward2D(obj,target,speed,dt){
 function updatePedestrians(dt){
  const now=performance.now(),alerted=now<cityAlertUntil;
  for(const p of npcPeds){
+  const dxPlayer=player.position.x-p.group.position.x,dzPlayer=player.position.z-p.group.position.z,playerDist=Math.hypot(dxPlayer,dzPlayer);
   if(alerted&&cityAlertPosition){
    const dx=p.group.position.x-cityAlertPosition.x,dz=p.group.position.z-cityAlertPosition.z,dist=Math.hypot(dx,dz);
-   if(dist<28){const inv=1/Math.max(1,dist);p.group.position.x+=dx*inv*5.2*dt;p.group.position.z+=dz*inv*5.2*dt;p.group.rotation.y=Math.atan2(dx,dz)}
-   else if(p.axis==='z'){p.group.position.z+=p.speed*p.direction*dt;p.group.rotation.y=p.direction>0?0:Math.PI}
-   else{p.group.position.x+=p.speed*p.direction*dt;p.group.rotation.y=p.direction>0?Math.PI/2:-Math.PI/2}
-  }else if(p.axis==='z'){
-   p.group.position.z+=p.speed*p.direction*dt;if(p.group.position.z>p.max||p.group.position.z<p.min)p.direction*=-1;p.group.rotation.y=p.direction>0?0:Math.PI;
-  }else{
-   p.group.position.x+=p.speed*p.direction*dt;if(p.group.position.x>p.max||p.group.position.x<p.min)p.direction*=-1;p.group.rotation.y=p.direction>0?Math.PI/2:-Math.PI/2;
+   if(dist<28){const inv=1/Math.max(1,dist);p.group.position.x+=dx*inv*5.2*dt;p.group.position.z+=dz*inv*5.2*dt;p.group.rotation.y=Math.atan2(dx,dz);p.pause=0}
+  }
+  if(!(alerted&&cityAlertPosition&&Math.hypot(p.group.position.x-cityAlertPosition.x,p.group.position.z-cityAlertPosition.z)<28)){
+   if(playerDist<5.5&&p.pause<=0){p.pause=1.4+((p.phase%3)*.45);p.look=1}
+   if(p.pause>0){p.pause-=dt;if(playerDist<7)p.group.rotation.y=Math.atan2(dxPlayer,dzPlayer)}
+   else if(p.axis==='z'){
+    p.group.position.z+=p.speed*p.direction*dt;if(p.group.position.z>p.max||p.group.position.z<p.min)p.direction*=-1;p.group.rotation.y=p.direction>0?0:Math.PI;
+   }else{
+    p.group.position.x+=p.speed*p.direction*dt;if(p.group.position.x>p.max||p.group.position.x<p.min)p.direction*=-1;p.group.rotation.y=p.direction>0?Math.PI/2:-Math.PI/2;
+   }
   }
   p.group.position.x=THREE.MathUtils.clamp(p.group.position.x,-58,58);p.group.position.z=THREE.MathUtils.clamp(p.group.position.z,-58,58);
-  const swing=alerted?Math.sin(now*.018+p.phase)*.8:Math.sin(now*.006*p.speed+p.phase)*.48;p.legs[0].rotation.x=swing;p.legs[1].rotation.x=-swing;
+  const walking=p.pause<=0,swing=walking?(alerted?Math.sin(now*.018+p.phase)*.8:Math.sin(now*.006*p.speed+p.phase)*.48):0;
+  p.legs[0].rotation.x=swing;p.legs[1].rotation.x=-swing;p.arms[0].rotation.x=-swing*.82;p.arms[1].rotation.x=swing*.82;
  }
  const car=policeCar.group;
  policeCar.red.visible=Math.floor(now/180)%2===0;policeCar.blue.visible=!policeCar.red.visible;
@@ -512,7 +563,7 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space
 let mobileSprint=false;for(const [id,fn] of [['jump',jump],['action',parkour],['slide',slide],['roll',roll]])document.querySelector('#'+id).addEventListener('pointerdown',e=>{e.preventDefault();if(document.body.classList.contains('editmode'))return;fn()});const sprintButton=document.querySelector('#sprint');sprintButton.addEventListener('pointerdown',e=>{e.preventDefault();if(document.body.classList.contains('editmode'))return;mobileSprint=true;sprintButton.classList.add('active');sprintButton.setPointerCapture(e.pointerId)});const stopSprint=()=>{mobileSprint=false;sprintButton.classList.remove('active')};sprintButton.addEventListener('pointerup',stopSprint);sprintButton.addEventListener('pointercancel',stopSprint);sprintButton.addEventListener('lostpointercapture',stopSprint);document.querySelector('#cam').addEventListener('pointerdown',e=>{e.preventDefault();if(document.body.classList.contains('editmode'))return;switchCam()});
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;applyLayout();function setStick(e){const r=stick.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),l=Math.hypot(dx,dy),m=40;if(l>m){dx*=m/l;dy*=m/l}moveX=dx/m;moveZ=dy/m;nub.style.transform='translate('+dx+'px,'+dy+'px)'}stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);setStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)setStick(e)});function reset(){stickId=null;moveX=moveZ=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',reset);stick.addEventListener('pointercancel',reset);
 const particles=[];function burst(pos,color=0x9affc2,count=10){for(let i=0;i<count;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.045,5,5),new THREE.MeshBasicMaterial({color,transparent:true}));m.position.copy(pos);scene.add(m);particles.push({m,v:new THREE.Vector3((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4),life:.55})}}
-let prev=performance.now();function frame(t){if(targetFPS>0&&t-lastFrameTime<1000/targetFPS){requestAnimationFrame(frame);return}const frameDelta=t-prev,dt=Math.min(frameDelta/1000,.035);prev=t;lastFrameTime=t;updateEnvironment(dt);updatePedestrians(dt);for(const remote of remotePlayers.values()){remote.group.position.lerp(remote.target,.22);remote.group.rotation.y=remote.yaw}if(cityOnline&&cityChannel&&t-lastCityBroadcast>140){lastCityBroadcast=t;cityChannel.send({type:'broadcast',event:'player-position',payload:{playerId:localPlayerId,name:profileName,outfit:equipped,x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y}}).catch(()=>{})}let x=lobby.classList.contains('open')?0:moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=lobby.classList.contains('open')?0:moveZ+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(x,z);if(len>1){x/=len;z/=len}const moving=len>.08,sprinting=!!keys.shift||mobileSprint,speed=sprinting?8.4:5.1,f=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));if(moving&&!parkourMotion&&actionState!=='roll'&&slideTime<=0){const ox=player.position.x,oz=player.position.z;player.position.x+=x*speed*dt;for(const b of solidBuildings){if(player.position.y<b.h-1.25&&Math.abs(player.position.x-b.x)<b.w/2+.52&&Math.abs(player.position.z-b.z)<b.d/2+.52)player.position.x=ox}player.position.z+=z*speed*dt;for(const b of solidBuildings){if(player.position.y<b.h-1.25&&Math.abs(player.position.x-b.x)<b.w/2+.52&&Math.abs(player.position.z-b.z)<b.d/2+.52)player.position.z=oz}player.rotation.y=Math.atan2(x,z);walk+=dt*(sprinting?15:10)}
+let prev=performance.now();function frame(t){if(targetFPS>0&&t-lastFrameTime<1000/targetFPS){requestAnimationFrame(frame);return}const frameDelta=t-prev,dt=Math.min(frameDelta/1000,.035);prev=t;lastFrameTime=t;updateEnvironment(dt);updatePedestrians(dt);updateTraffic(dt);for(const remote of remotePlayers.values()){remote.group.position.lerp(remote.target,.22);remote.group.rotation.y=remote.yaw}if(cityOnline&&cityChannel&&t-lastCityBroadcast>140){lastCityBroadcast=t;cityChannel.send({type:'broadcast',event:'player-position',payload:{playerId:localPlayerId,name:profileName,outfit:equipped,x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y}}).catch(()=>{})}let x=lobby.classList.contains('open')?0:moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=lobby.classList.contains('open')?0:moveZ+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(x,z);if(len>1){x/=len;z/=len}const moving=len>.08,sprinting=!!keys.shift||mobileSprint,speed=sprinting?8.4:5.1,f=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));if(moving&&!parkourMotion&&actionState!=='roll'&&slideTime<=0){const ox=player.position.x,oz=player.position.z;player.position.x+=x*speed*dt;for(const b of solidBuildings){if(player.position.y<b.h-1.25&&Math.abs(player.position.x-b.x)<b.w/2+.52&&Math.abs(player.position.z-b.z)<b.d/2+.52)player.position.x=ox}player.position.z+=z*speed*dt;for(const b of solidBuildings){if(player.position.y<b.h-1.25&&Math.abs(player.position.x-b.x)<b.w/2+.52&&Math.abs(player.position.z-b.z)<b.d/2+.52)player.position.z=oz}player.rotation.y=Math.atan2(x,z);walk+=dt*(sprinting?15:10)}
 if(onGround&&!parkourMotion){const supportHeight=getSupportHeightAt(player.position.x,player.position.z,player.position.y+.08);if(player.position.y>supportHeight+.12){onGround=false;vy=0;setState('fall')}else player.position.y=supportHeight}
 if(slideTime>0){slideTime-=dt;rig.scale.y=.78;body.rotation.x=.42;limbPivots.filter(o=>o.type==='leg').forEach(o=>{o.pivot.rotation.x=THREE.MathUtils.lerp(o.pivot.rotation.x,.95,.22);o.child.rotation.x=THREE.MathUtils.lerp(o.child.rotation.x,-1.05,.22)});limbPivots.filter(o=>o.type==='arm').forEach(o=>{o.pivot.rotation.x=THREE.MathUtils.lerp(o.pivot.rotation.x,-.35,.2);o.child.rotation.x=THREE.MathUtils.lerp(o.child.rotation.x,-.55,.2)});const sx=player.position.x,sz=player.position.z;player.position.addScaledVector(f,THREE.MathUtils.lerp(7,1.5,1-slideTime/.78)*dt);for(const b of solidBuildings){if(player.position.y<b.h-1.25&&Math.abs(player.position.x-b.x)<b.w/2+.52&&Math.abs(player.position.z-b.z)<b.d/2+.52){player.position.x=sx;player.position.z=sz;break}}if(slideTime<=0){rig.scale.y=1;rig.position.y=0;body.rotation.x=0;limbPivots.filter(o=>o.type==='leg').forEach(o=>{o.pivot.rotation.x=0;o.child.rotation.x=0})}}
 else if(rollTime>0){rollTime-=dt;rig.rotation.z=Math.sin((.62-rollTime)/.62*Math.PI)*.8;rig.rotation.x=Math.PI*.8;player.position.addScaledVector(f,2.8*dt);if(rollTime<=0){rig.rotation.z=0;rig.rotation.x=0;setState('recovery')}}
