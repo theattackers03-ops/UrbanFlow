@@ -68,6 +68,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rooftyx-key-artifact"
           cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/rooftyx-key-artifact/debug.keystore"
 
+      - name: Download optimized rigged ROOFTYX player model
+        run: |
+          mkdir -p public/assets
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://characters.vinish.dev/h1-base-bodies/man-average.glb \
+            --output public/assets/rooftyx-player.glb
+          test -s public/assets/rooftyx-player.glb
+
       - name: Install dependencies and bundle the game
         run: |
           npm install --no-audit --no-fund
