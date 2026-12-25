@@ -393,7 +393,7 @@ function updateNpcPrompt(now){
  }
  nearbyNpc=best;
  interactBtn.classList.toggle('show',!!best);
- if(best)interactBtn.innerHTML='TALK · '+best.role+' <small>F</small>';
+ if(best)interactBtn.innerHTML='TALK <small>F</small>';
 }
 function talkToNearbyNpc(){
  if(!nearbyNpc){toast('Move closer to a city resident');return}
@@ -632,6 +632,7 @@ const ROOFTYX_TRANSLATIONS={
 };
 ROOFTYX_TRANSLATIONS["GENERAL"]="عام";ROOFTYX_TRANSLATIONS["AUDIO"]="الصوت";ROOFTYX_TRANSLATIONS["GRAPHICS & PERFORMANCE"]="الرسومات والأداء";ROOFTYX_TRANSLATIONS["CONTROLS"]="أزرار التحكم";ROOFTYX_TRANSLATIONS["SOCIAL"]="التواصل الاجتماعي";ROOFTYX_TRANSLATIONS["SETTINGS"]="الإعدادات";ROOFTYX_TRANSLATIONS["Simple controls for your game experience."]="إعدادات بسيطة للتحكم في تجربة اللعب.";
 ROOFTYX_TRANSLATIONS["THE TRACKERS PRESENTS"]="تقديم THE TRACKERS";ROOFTYX_TRANSLATIONS["CITY PARKOUR"]="باركور المدينة";ROOFTYX_TRANSLATIONS["Explore a living city, leap across rooftops, master parkour moves and discover your own path through the streets. Your city adventure starts here."]="استكشف مدينة نابضة بالحياة، واقفز بين الأسطح، وأتقن حركات الباركور واكتشف طريقك في الشوارع. مغامرتك تبدأ هنا.";ROOFTYX_TRANSLATIONS["DEVELOPED BY"]="تطوير";ROOFTYX_TRANSLATIONS["THE ATTACKERS"]="broken_crown_1";ROOFTYX_TRANSLATIONS["Social Media"]="وسائل التواصل الاجتماعي";ROOFTYX_TRANSLATIONS["Follow ROOFTYX updates and announcements."]="تابع أخبار ROOFTYX والإعلانات الجديدة.";ROOFTYX_TRANSLATIONS["TikTok · @theattackers7 ↗"]="TikTok · @theattackers7 ↗";ROOFTYX_TRANSLATIONS["ENTER THE CITY"]="ادخل المدينة";ROOFTYX_TRANSLATIONS["ROOFTYX · CITY LOADING"]="ROOFTYX · جارٍ تحميل المدينة";ROOFTYX_TRANSLATIONS["CITY AT SUNSET"]="المدينة وقت الغروب";ROOFTYX_TRANSLATIONS["Preparing your world…"]="جارٍ تجهيز عالمك…";ROOFTYX_TRANSLATIONS["Game audio"]="صوت اللعبة";ROOFTYX_TRANSLATIONS["Background music"]="موسيقى الخلفية";ROOFTYX_TRANSLATIONS["Sound effects"]="المؤثرات الصوتية";ROOFTYX_TRANSLATIONS["Music volume"]="مستوى الموسيقى";ROOFTYX_TRANSLATIONS["Effects volume"]="مستوى المؤثرات";ROOFTYX_TRANSLATIONS["Original ROOFTYX music and game sounds. Audio starts after your first tap."]="موسيقى ROOFTYX الأصلية وأصوات اللعبة. يبدأ الصوت بعد أول لمسة.";
+ROOFTYX_TRANSLATIONS["TALK"]="تحدث";
 const ROOFTYX_REVERSE_TRANSLATIONS=Object.fromEntries(Object.entries(ROOFTYX_TRANSLATIONS).map(([en,ar])=>[ar,en]));
 let rooftyxLanguage=localStorage.getItem('rooftyx_language')==='ar'?'ar':'en';
 function translateRooftyxText(value,language){const map=language==='ar'?ROOFTYX_TRANSLATIONS:ROOFTYX_REVERSE_TRANSLATIONS;if(Object.prototype.hasOwnProperty.call(map,value))return map[value];const fps=value.match(/^(\\d+) FPS$/);if(fps)return language==='ar'?fps[1]+' إطار/ث':fps[1]+' FPS';for(const key of Object.keys(map).sort((a,b)=>b.length-a.length)){if(value.startsWith(key))return map[key]+value.slice(key.length)}return value}
