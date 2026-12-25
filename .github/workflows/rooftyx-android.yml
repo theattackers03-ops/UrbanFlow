@@ -182,12 +182,8 @@ jobs:
         env:
           PORTAL_SYNC_TOKEN: ${{ secrets.THE_TRACKERS_SYNC_TOKEN }}
         if: ${{ env.PORTAL_SYNC_TOKEN != '' }}
+        shell: bash
         run: |
-          curl --fail-with-body --silent --show-error \\
-            --request POST \\
-            --url https://api.github.com/repos/theattackers03-ops/FunkShelf/dispatches \\
-            --header "Accept: application/vnd.github+json" \\
-            --header "Authorization: Bearer ${PORTAL_SYNC_TOKEN}" \\
-            --header "X-GitHub-Api-Version: 2022-11-28" \\
-            --data '{"event_type":"rooftyx-release-published"}'
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error --request POST --url "https://api.github.com/repos/theattackers03-ops/FunkShelf/dispatches" --header "Accept: application/vnd.github+json" --header "Authorization: Bearer ${PORTAL_SYNC_TOKEN}" --header "X-GitHub-Api-Version: 2022-11-28" --data '{"event_type":"rooftyx-release-published"}'
           echo "Immediate portal synchronization was requested."
