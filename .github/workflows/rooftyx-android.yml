@@ -153,11 +153,14 @@ jobs:
           cd android
           ./gradlew --no-daemon assembleDebug
 
+      - name: Name the downloadable game APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/ROOFTYX.apk"
+
       - name: Upload ROOFTYX APK
         uses: actions/upload-artifact@v4
         with:
           name: ROOFTYX-Android-v1
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ runner.temp }}/ROOFTYX.apk
           if-no-files-found: error
           retention-days: 90
 
@@ -176,7 +179,7 @@ jobs:
           name: ROOFTYX v1.0.${{ github.run_number }} — Android test
           prerelease: true
           generate_release_notes: true
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: ${{ runner.temp }}/ROOFTYX.apk
 
       - name: Trigger immediate The Trackers portal sync
         env:
