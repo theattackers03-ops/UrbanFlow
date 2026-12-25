@@ -1,66 +1,45 @@
-# UrbanFlow
+# ROOFTYX: City Parkour
 
-A mobile-first 3D open-city parkour prototype, developed in incremental playable milestones.
+ROOFTYX is a mobile-first 3D city parkour game. The first Android test release packages the game locally inside an Android app, rather than relying on a browser tab.
 
-## Prototype 03 — green gems, cosmetics and parkour
+## First playable build
 
-The current browser prototype is in `index.html`.
+The first test build includes:
 
-### Core movement
-- Touch joystick and keyboard movement.
-- Sprinting, jumping and simple gravity / landing physics.
-- First-person and third-person camera switching.
-- Contextual vault and climb actions near marked obstacles.
-- Slide and roll actions.
-- Experimental wall-run assist near a marked wall while sprinting.
-- Landing impact particles and movement feedback.
+- Third-person and first-person camera modes.
+- Touch joystick, jump, sprint, vault, climb, slide and roll controls.
+- A small city blockout with marked parkour obstacles.
+- Green gem pickups and a local cosmetic store.
+- Player profile, photo selection and daily reward wheel.
+- Day/night cycle and changing weather.
+- Adjustable graphics quality, frame-rate cap, and touch-control layout.
+- Local play without signing in. Google, Facebook and Discord sign-in require the matching Supabase providers to be configured.
+- Existing local UrbanFlow prototype progress is migrated to the ROOFTYX storage keys when the new build starts.
 
-### Green gem economy
-- Green gems (💎) are the in-game currency.
-- Collect glowing green crystals in the city to earn 10 gems each.
-- A new player starts with 250 gems for testing.
-- The Urban Store lets players unlock and equip cosmetic outfits.
-- Gem balance, owned cosmetics and equipped outfit are saved locally in the browser.
+## Android build
 
-### Current cosmetic collection
-- Street Runner (free)
-- Crimson Rush (120 gems)
-- Arctic Flow (180 gems)
-- Neon Pulse (260 gems)
-- Golden Ghost (350 gems)
-- Night Shadow (420 gems)
+The GitHub Actions workflow `.github/workflows/rooftyx-android.yml`:
 
-### Controls
+1. Bundles Three.js and Supabase into the app, so the game engine itself does not need a CDN connection at startup.
+2. Generates the Android wrapper using Capacitor.
+3. Builds a test APK.
+4. Reuses the same Android debug signing key from the signing-key workflow artifact for later builds.
 
-| Action | Touch | Keyboard |
-|---|---|---|
-| Move | Left virtual joystick | WASD / arrows |
-| Sprint | — | Shift |
-| Jump | JUMP | Space |
-| Vault / climb | PARKOUR | E |
-| Slide | SLIDE | Q |
-| Roll | ROLL | R |
-| Camera | CAM | C |
-| Store | SHOP | M |
+Open the repository's **Actions** tab, choose **Build ROOFTYX Android APK**, and download the artifact named **ROOFTYX-Android-v1** after a successful run.
 
-## Run
+Keep a private copy of the **rooftyx-debug-signing-key** artifact. It is a test/debug key, not a production Play Store key. The workflow keeps it as an artifact for 90 days so future test builds can reuse the same signing identity.
 
-Open `index.html` in a modern browser or serve this repository using a static host. An internet connection is required to load Three.js from jsDelivr.
+## Run in a browser
 
-## Important prototype limits
+Install dependencies and run:
 
-This is an early playable blockout, not a finished realistic game. Some parkour actions are prototype assists rather than fully motion-captured animation systems. The gem wallet and purchases are stored locally on one browser/device; they are not yet connected to an online account or server, so balances do not synchronize between devices and can be cleared with browser data.
+```sh
+npm install
+npm run build
+```
 
-## Roadmap
+The built web assets are written to `www/`. For a local browser development server, use `npx vite --host 0.0.0.0`.
 
-1. Replace parkour assists with animation-driven vaulting, ledge grabbing, wall-running, sliding and rolls.
-2. Improve collision detection, momentum, camera response, sound and impact effects.
-3. Add more outfits, hair, accessories and character customization.
-4. Build a larger optimized city test district and performance-test on Android.
-5. Add secure account-based gem saving and multiplayer only after the movement foundation is stable.
-## Player profile and daily events (local prototype)
+## Prototype limits
 
-- A player profile has a locally generated UrbanFlow ID and editable display name.
-- Players can choose a square-cropped profile photo from their device gallery; it is resized and stored locally in the browser.
-- The Events panel includes one daily lucky-wheel spin with green-gem rewards or cosmetic outfit unlocks. Duplicate outfit rewards convert to 60 green gems.
-- The daily spin status, profile and rewards are stored in local browser storage. They are not synced across devices and are not protected against clock changes or local-storage editing. A live server/account system is required before treating IDs, rewards, friends or events as online/shared features.
+This is the first playable test build, not a finished open-world game. Public multiplayer, live matchmaking, teams, private rooms and synchronized online events are interface previews only; they need a multiplayer backend. Player progress is stored locally unless the player signs in and cloud profile tables/policies are configured in Supabase. The first release focuses on movement, touch controls, stability and Android device testing before expanding the city or adding multiplayer.
