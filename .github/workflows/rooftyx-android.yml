@@ -1,3 +1,4 @@
+# Signing-key verification build trigger
 name: Build ROOFTYX Android APK
 
 on:
