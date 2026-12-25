@@ -179,9 +179,9 @@ jobs:
           files: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Trigger immediate The Trackers portal sync
-        if: ${{ secrets.THE_TRACKERS_SYNC_TOKEN != '' }}
         env:
           PORTAL_SYNC_TOKEN: ${{ secrets.THE_TRACKERS_SYNC_TOKEN }}
+        if: ${{ env.PORTAL_SYNC_TOKEN != '' }}
         run: |
           curl --fail-with-body --silent --show-error \\
             --request POST \\
