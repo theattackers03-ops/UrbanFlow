@@ -1,45 +1,48 @@
 # ROOFTYX: City Parkour
 
-ROOFTYX is a mobile-first 3D city parkour game. The first Android test release packages the game locally inside an Android app, rather than relying on a browser tab.
+ROOFTYX is a mobile-first 3D open-world parkour game for Android. The project started from the goal of a realistic open-world parkour multiplayer game and is being developed in playable stages.
 
-## First playable build
+## Current city-life test build
 
-The first test build includes:
+- Third-person and first-person camera.
+- Touch joystick and mobile parkour controls: run, sprint, jump, vault, climb, wall-run, ledge-grab, slide and roll.
+- A 3D city blockout with streets, buildings, rooftops, parkland, obstacles and a mini/full map.
+- Six ambient pedestrians walking through the city.
+- A public-city multiplayer experiment using Supabase Realtime Presence for online status and Broadcast for player movement. It needs testing with two or more devices; matchmaking, teams and private rooms are not yet complete.
+- Dynamic day/night cycle, sunrise/sunset, clouds, rain and fog.
+- Green gem pickups, a local outfit store, six starter outfits and a daily reward wheel.
+- Player profile name and photo; Google, Facebook and Discord OAuth buttons; cloud profile save when the corresponding Supabase providers and profile table are configured.
+- Graphics presets from Low to Extreme.
+- A frame-rate slider from 30 to 120 FPS, plus an unlimited/no-game-side-cap option. These are targets; the device and screen determine actual FPS.
+- Adjustable touch-button positions, button size, opacity and joystick size.
+- Local play remains available without signing in.
 
-- Third-person and first-person camera modes.
-- Touch joystick, jump, sprint, vault, climb, slide and roll controls.
-- A small city blockout with marked parkour obstacles.
-- Green gem pickups and a local cosmetic store.
-- Player profile, photo selection and daily reward wheel.
-- Day/night cycle and changing weather.
-- Adjustable graphics quality, frame-rate cap, and touch-control layout.
-- Local play without signing in. Google, Facebook and Discord sign-in require the matching Supabase providers to be configured.
-- Existing local UrbanFlow prototype progress is migrated to the ROOFTYX storage keys when the new build starts.
+## Android builds and direct portal publishing
 
-## Android build
+The workflow `.github/workflows/rooftyx-android.yml` builds a test APK after changes to the game repository. It bundles the Three.js game engine and dependencies into the APK, builds with Capacitor, signs with the persistent test/debug key, uploads the APK artifact and publishes a GitHub release.
 
-The GitHub Actions workflow `.github/workflows/rooftyx-android.yml`:
+The FunkShelf repository contains the **Sync ROOFTYX release to The Trackers portal** workflow. It checks for the newest ROOFTYX APK release every five minutes, writes `docs/rooftyx.json`, and the portal deployment workflow publishes the updated download button to Cloudflare Pages. A successful new APK build therefore appears on THE TRACKERS automatically after the sync and site deployment complete.
 
-1. Bundles Three.js and Supabase into the app, so the game engine itself does not need a CDN connection at startup.
-2. Generates the Android wrapper using Capacitor.
-3. Builds a test APK.
-4. Reuses the same Android debug signing key from the signing-key workflow artifact for later builds.
+The current test key is stored as a GitHub Actions artifact named `rooftyx-debug-signing-key`. Keep a private copy. It is a debug/test key, not a Play Store production signing key.
 
-Open the repository's **Actions** tab, choose **Build ROOFTYX Android APK**, and download the artifact named **ROOFTYX-Android-v1** after a successful run.
+## Next development stages
 
-Keep a private copy of the **rooftyx-debug-signing-key** artifact. It is a test/debug key, not a production Play Store key. The workflow keeps it as an artifact for 90 days so future test builds can reuse the same signing identity.
+1. Test the public city with multiple Android devices and verify that online avatars appear and move.
+2. Complete matchmaking, teams, invitations and code-based private rooms.
+3. Expand the city with more districts, rooftops, parkour routes, checkpoints and challenges.
+4. Add missions, progression, achievements and more cosmetics.
+5. Add sound effects, music controls and richer visual effects.
+6. Optimize rendering, memory and thermal behavior on low-end Android phones.
 
-## Run in a browser
+## Known limitations
 
-Install dependencies and run:
+This is an evolving prototype, not a finished commercial open-world game. The public multiplayer experiment depends on the Supabase Realtime service being available for the project and still needs real multi-device testing. Team creation and private rooms are not yet server-backed. Frame-rate values are caps/targets, not guaranteed output. High/Extreme graphics can overheat or slow weaker devices.
+
+## Run locally
 
 ```sh
 npm install
 npm run build
 ```
 
-The built web assets are written to `www/`. For a local browser development server, use `npx vite --host 0.0.0.0`.
-
-## Prototype limits
-
-This is the first playable test build, not a finished open-world game. Public multiplayer, live matchmaking, teams, private rooms and synchronized online events are interface previews only; they need a multiplayer backend. Player progress is stored locally unless the player signs in and cloud profile tables/policies are configured in Supabase. The first release focuses on movement, touch controls, stability and Android device testing before expanding the city or adding multiplayer.
+Vite writes the bundled assets to `www/`.
