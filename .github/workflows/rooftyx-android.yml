@@ -40,21 +40,29 @@ jobs:
             [ -n "$run_id" ] && gh run cancel "$run_id" --repo "$GITHUB_REPOSITORY" || true
           done
 
-      - name: Restore stable test signing key
+      - name: Restore permanent ROOFTYX signing key
         env:
           GH_TOKEN: ${{ github.token }}
+          ROOFTYX_SIGNING_KEY_BASE64: ${{ secrets.ROOFTYX_SIGNING_KEY_BASE64 }}
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p "$HOME/.android"
-          PREVIOUS_RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '([.artifacts[] | select(.name=="rooftyx-debug-signing-key" and .expired==false)] | sort_by(.created_at) | last | .workflow_run.id) // ""')
-          if [ -n "$PREVIOUS_RUN" ]; then
-            mkdir -p "$RUNNER_TEMP/rooftyx-key"
-            gh run download "$PREVIOUS_RUN" --repo "$GITHUB_REPOSITORY" --name rooftopx-debug-signing-key --dir "$RUNNER_TEMP/rooftyx-key"
-            cp "$RUNNER_TEMP/rooftyx-key/debug.keystore" "$HOME/.android/debug.keystore"
-            echo "Restored the existing ROOFTYX test signing key."
+          if [ -n "${ROOFTYX_SIGNING_KEY_BASE64:-}" ]; then
+            printf '%s' "$ROOFTYX_SIGNING_KEY_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+            echo "Restored the permanent ROOFTYX signing key from GitHub Actions Secrets."
           else
-            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ROOFTYX Test,O=The Trackers,C=TN"
-            echo "Created the first ROOFTYX test signing key."
+            PREVIOUS_RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '([.artifacts[] | select(.name=="rooftyx-debug-signing-key" and .expired==false)] | sort_by(.created_at) | last | .workflow_run.id) // ""')
+            if [ -n "$PREVIOUS_RUN" ]; then
+              mkdir -p "$RUNNER_TEMP/rooftyx-key"
+              gh run download "$PREVIOUS_RUN" --repo "$GITHUB_REPOSITORY" --name rooftyx-debug-signing-key --dir "$RUNNER_TEMP/rooftyx-key"
+              test -s "$RUNNER_TEMP/rooftyx-key/debug.keystore"
+              cp "$RUNNER_TEMP/rooftyx-key/debug.keystore" "$HOME/.android/debug.keystore"
+              echo "Restored the existing ROOFTYX signing key from its latest unexpired artifact."
+            else
+              keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ROOFTYX Test,O=The Trackers,C=TN"
+              echo "Created the initial ROOFTYX signing key. Save it as a GitHub Actions Secret before relying on future updates."
+            fi
           fi
           mkdir -p "$RUNNER_TEMP/rooftyx-key-artifact"
           cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/rooftyx-key-artifact/debug.keystore"
