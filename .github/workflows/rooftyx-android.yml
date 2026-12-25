@@ -11,7 +11,7 @@ concurrency:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 jobs:
   build-android:
@@ -30,6 +30,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Stop older overlapping ROOFTYX builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100" --jq '.workflow_runs[] | select(.name=="Build ROOFTYX Android APK" and .id != ('"$GITHUB_RUN_ID"'|tonumber) and .status != "completed") | .id' | while read -r run_id; do
+            [ -n "$run_id" ] && gh run cancel "$run_id" --repo "$GITHUB_REPOSITORY" || true
+          done
 
       - name: Restore stable test signing key
         env:
