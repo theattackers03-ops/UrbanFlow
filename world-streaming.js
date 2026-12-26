@@ -7,6 +7,9 @@ export function createWorldStreamer({
 }) {
   const origin = -264;
   const active = new Map();
+  const pendingLoads = new Map();
+  let desiredKeys = new Set();
+  let lastPlayerCell = '';
   const coreCells = new Map();
   const coreGeometryRefs = new Map();
   const materials = {
@@ -260,11 +263,14 @@ export function createWorldStreamer({
       }
     }
 
+    desiredKeys = desired;
+    pendingLoads.clear();
     for (const key of desired) {
       if (active.has(key)) continue;
       const [x, z] = key.split(':').map(Number);
-      const cell = buildCell(x, z);
-      if (cell) active.set(key, cell);
+      const cx = origin + x * cellSize + cellSize / 2;
+      const cz = origin + z * cellSize + cellSize / 2;
+      pendingLoads.set(key, { x, z, distance: Math.hypot(cx - px, cz - pz) });
     }
 
     const unloadDistance = unloadRadius * cellSize;
@@ -273,9 +279,34 @@ export function createWorldStreamer({
       const cz = origin + cell.iz * cellSize + cellSize / 2;
       if (!desired.has(cell.key) && Math.hypot(cx - px, cz - pz) > unloadDistance) unloadCell(cell);
     }
+    lastPlayerCell = ix + ':' + iz;
+  }
+
+  // Build at most one new chunk per rendered frame. This spreads geometry creation
+  // over time instead of causing a large main-thread spike when the player travels.
+  function tick() {
+    if (pendingLoads.size === 0) return;
+    let nextKey = null, next = null;
+    for (const [key, item] of pendingLoads) {
+      if (!desiredKeys.has(key) || active.has(key)) {
+        pendingLoads.delete(key);
+        continue;
+      }
+      if (!next || item.distance < next.distance) {
+        nextKey = key;
+        next = item;
+      }
+    }
+    if (!next) return;
+    pendingLoads.delete(nextKey);
+    const cell = buildCell(next.x, next.z);
+    if (cell && desiredKeys.has(nextKey)) active.set(nextKey, cell);
+    else if (cell) unloadCell(cell);
   }
 
   function dispose() {
+    pendingLoads.clear();
+    desiredKeys.clear();
     for (const cell of [...active.values()]) unloadCell(cell);
     for (const material of Object.values(materials)) {
       if (Array.isArray(material)) material.forEach(item => item.dispose());
@@ -288,6 +319,7 @@ export function createWorldStreamer({
 
   return {
     update,
+    tick,
     dispose,
     get activeChunkCount() { return active.size + [...coreCells.values()].filter(cell => cell.active).length; }
   };
