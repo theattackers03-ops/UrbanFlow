@@ -13,7 +13,7 @@ ROOFTYX is a realistic open-world action-adventure set in Nova Heights. The city
 
 Kai Reed, a young courier and rooftop runner, receives a fragment of a distress recording from his older brother Noah, who vanished while investigating VANTEX Corporation. VANTEX publicly funds urban safety technology; secretly, its Project SKYLINE network has been mapping residents' movement patterns and using predictive surveillance to pressure vulnerable neighbourhoods into accepting forced redevelopment.
 
-Kai follows Noah's trail through Nova Heights. He is helped by Maya Cross, a self-taught systems engineer, and Elena Vale, an investigative journalist. He is challenged by Jax Morgan, a rival runner whose family has ties to VANTEX. The player discovers that Noah is alive but being held inside a hidden VANTEX research site after refusing to hand over the original SKYLINE evidence.
+Kai follows Noah's trail through Nova Heights. He is helped by Maya Cross, a close ally, fighter and trainer; Iris Chen, a technology and hacking specialist; and Elena Vale, an investigative journalist. Jax Morgan connects the investigation to the city's drivers and racing networks. The player discovers that Noah is alive but being held inside a hidden VANTEX research site after refusing to hand over the original SKYLINE evidence.
 
 The central conflict is not simply to defeat a villain. Kai must decide how to expose the surveillance network without putting residents and sources at risk. Player choices determine which allies trust Kai, which districts cooperate, and which evidence survives.
 
