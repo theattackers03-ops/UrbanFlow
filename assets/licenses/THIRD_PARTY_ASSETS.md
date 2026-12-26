@@ -25,7 +25,7 @@ The following externally hosted GLB models are loaded by `living-city.js` from t
 | Child NPC — boy | Realistic Kid | https://mint.gg/free-3d-models/realistic-kid — CC0 1.0 |
 | Child NPC — girl | Realistic Little Girl | https://mint.gg/free-3d-models/realistic-little-girl — CC0 1.0 |
 | Residential pet | Realistic Kitten | https://mint.gg/free-3d-models/realistic-kitten — CC0 1.0 |
-| Residential dog | Corgi Dog | https://mint.gg/free-3d-models/corgi-dog — CC0 1.0 |
+| Residential dog | Cane Corso Dog | https://mint.gg/free-3d-models/cane-corso-dog — CC0 1.0 |
 | Woodland wildlife | White-Tailed Deer Buck | https://mint.gg/free-3d-models/white-tailed-deer-buck — CC0 1.0 |
 | Woodland wildlife | Domestic Rabbit | https://mint.gg/free-3d-models/domestic-rabbit — CC0 1.0 |
 

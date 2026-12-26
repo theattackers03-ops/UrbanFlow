@@ -1,5 +1,5 @@
 // ROOFTYX living-city population: family-safe children, pets and habitat wildlife.
-export function createLivingCity({ THREE, scene, loader, getWantedState = () => ({ level: 0, position: null }) }) {
+export function createLivingCity({ THREE, scene, loader, player, getWantedState = () => ({ level: 0, position: null }) }) {
   const actors = [];
   const birds = [];
   const modelCache = new Map();
@@ -12,7 +12,7 @@ export function createLivingCity({ THREE, scene, loader, getWantedState = () => 
     boy: 'https://cdn.mint.gg/owned-artifacts/7ef7f062e49f86770e4aa1f55f01d880d9e55bea8a2c045eba47acb43d260bff',
     girl: 'https://cdn.mint.gg/owned-artifacts/780129be86471020f5c88274d8d76abb986b725b581a3cce9be73aa777c3d7f8',
     kitten: 'https://cdn.mint.gg/owned-artifacts/7daec005f5842f33fff0ddf4cf91dd85456cbb12ae0990e8b16d0d841a84b06b',
-    dog: 'https://cdn.mint.gg/owned-artifacts/6c8bc2350e7106190d53c1f3513b70e2cb0ca7d56f7340bed1b68ed8e1729d4b',
+    dog: 'https://cdn.mint.gg/owned-artifacts/a7d19fad76dc58585912833abe34fa37d2904276411b46c982289d5fd3e5f59b',
     deer: 'https://cdn.mint.gg/owned-artifacts/6df8e8e9972f2135ac60a65c1e23a3f5187e3f3cb7b230fe25e028e12de66aef',
     rabbit: 'https://cdn.mint.gg/owned-artifacts/5d7c5285b8ebf974d1e1ae3265fe3d88d28d86ae8ff2fa5a185eb3fdafd8b57f'
   };
@@ -183,7 +183,9 @@ export function createLivingCity({ THREE, scene, loader, getWantedState = () => 
     const wanted = getWantedState() || { level: 0, position: null };
     for (const a of actors) {
       const px = a.group.position.x, pz = a.group.position.z;
-      const distance = Math.hypot(px - (window.__rooftyxPlayerX ?? px), pz - (window.__rooftyxPlayerZ ?? pz));
+      const playerX = player?.position?.x ?? px, playerZ = player?.position?.z ?? pz;
+      const distance = Math.hypot(px - playerX, pz - playerZ);
+      a.group.visible = distance < 175;
       if (a.type === 'family') {
         const danger = wanted.level > 0 && wanted.position && Math.hypot(px - wanted.position.x, pz - wanted.position.z) < 34;
         a.safe = !!danger;
@@ -197,9 +199,8 @@ export function createLivingCity({ THREE, scene, loader, getWantedState = () => 
         continue;
       }
       // Do not spend time updating distant animals outside the active play area.
-      if (Math.hypot(px - (window.__rooftyxPlayerX ?? px), pz - (window.__rooftyxPlayerZ ?? pz)) > 115) continue;
-      const playerX = window.__rooftyxPlayerX ?? px, playerZ = window.__rooftyxPlayerZ ?? pz;
-      const playerDistance = Math.hypot(px - playerX, pz - playerZ);
+      if (distance > 115) continue;
+      const playerDistance = distance;
       const wild = a.type === 'deer' || a.type === 'rabbit';
       if (wild && playerDistance < (a.type === 'deer' ? 16 : 8)) {
         const inv = 1 / Math.max(1, playerDistance);

@@ -587,7 +587,7 @@ window.addEventListener('rooftyx:crime',e=>{
 });
 window.ROOFTYX_REPORT_CRIME=(kind='disturbance',position=null)=>raiseCityAlert(kind,position);
 const livingCity=createLivingCity({
- THREE,scene,loader:characterAssetLoader,
+ THREE,scene,loader:characterAssetLoader,player,
  getWantedState:()=>({level:wantedLevel,position:cityAlertPosition})
 });
 
