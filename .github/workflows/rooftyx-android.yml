@@ -53,10 +53,12 @@ jobs:
             printf '%s' "$ROOFTYX_SIGNING_KEY_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
             echo "Restored the permanent ROOFTYX signing key from GitHub Actions Secrets."
           else
-            PREVIOUS_RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '([.artifacts[] | select(.name=="rooftyx-debug-signing-key" and .expired==false)] | sort_by(.created_at) | last | .workflow_run.id) // ""')
-            if [ -n "$PREVIOUS_RUN" ]; then
+            PREVIOUS_ARTIFACT=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '([.artifacts[] | select((.name=="rooftyx-debug-signing-key" or .name=="rooftopx-debug-signing-key") and .expired==false)] | sort_by(.created_at) | last) // {}')
+            PREVIOUS_RUN=$(printf '%s' "$PREVIOUS_ARTIFACT" | jq -r '.workflow_run.id // ""')
+            PREVIOUS_ARTIFACT_NAME=$(printf '%s' "$PREVIOUS_ARTIFACT" | jq -r '.name // ""')
+            if [ -n "$PREVIOUS_RUN" ] && [ -n "$PREVIOUS_ARTIFACT_NAME" ]; then
               mkdir -p "$RUNNER_TEMP/rooftyx-key"
-              gh run download "$PREVIOUS_RUN" --repo "$GITHUB_REPOSITORY" --name rooftyx-debug-signing-key --dir "$RUNNER_TEMP/rooftyx-key"
+              gh run download "$PREVIOUS_RUN" --repo "$GITHUB_REPOSITORY" --name "$PREVIOUS_ARTIFACT_NAME" --dir "$RUNNER_TEMP/rooftyx-key"
               test -s "$RUNNER_TEMP/rooftyx-key/debug.keystore"
               cp "$RUNNER_TEMP/rooftyx-key/debug.keystore" "$HOME/.android/debug.keystore"
               echo "Restored the existing ROOFTYX signing key from its latest unexpired artifact."
@@ -167,7 +169,7 @@ jobs:
       - name: Keep the same signing key for future updates
         uses: actions/upload-artifact@v4
         with:
-          name: rooftopx-debug-signing-key
+          name: rooftyx-debug-signing-key
           path: ${{ runner.temp }}/rooftyx-key-artifact/debug.keystore
           if-no-files-found: error
           retention-days: 90
