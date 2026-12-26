@@ -167,7 +167,7 @@ jobs:
           source = path.read_text()
           marker = "// ROOFTYX_PRESERVED_DEBUG_KEY"
           if marker not in source:
-              match = re.search(r"android\\s*\\{", source)
+              match = re.search(r"android\s*\{", source)
               if not match:
                   raise SystemExit("Could not locate the Android Gradle configuration block")
               signing = '''
@@ -183,9 +183,9 @@ jobs:
               '''
               source = source[:match.end()] + signing + source[match.end():]
 
-          build_types = re.search(r"buildTypes\\s*\\{", source)
+          build_types = re.search(r"buildTypes\s*\{", source)
           if not build_types:
-              android_block = re.search(r"android\\s*\\{", source)
+              android_block = re.search(r"android\s*\{", source)
               if not android_block:
                   raise SystemExit("Could not locate Android block for debug signing")
               insert = android_block.end()
@@ -197,7 +197,7 @@ jobs:
               }
               ''' + source[insert:]
           else:
-              debug_block = re.search(r"debug\\s*\\{", source[build_types.end():])
+              debug_block = re.search(r"debug\s*\{", source[build_types.end():])
               if not debug_block:
                   insert = build_types.end()
                   source = source[:insert] + '''
@@ -207,7 +207,7 @@ jobs:
                   ''' + source[insert:]
               else:
                   start = build_types.end() + debug_block.end()
-                  source = source[:start] + '\\n            signingConfig signingConfigs.debug' + source[start:]
+                  source = source[:start] + '\n            signingConfig signingConfigs.debug' + source[start:]
 
           path.write_text(source)
           if "ROOFTYX_PRESERVED_DEBUG_KEY" not in source or "signingConfig signingConfigs.debug" not in source:
