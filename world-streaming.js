@@ -3,10 +3,12 @@
 // and removes distant cells (including their GPU geometry and collision records).
 export function createWorldStreamer({
   THREE, scene, player, solidBuildings,
-  cellSize = 66, loadRadius = 2.15, unloadRadius = 3.6, coreBounds = 280
+  cellSize = 66, loadRadius = 2.15, unloadRadius = 3.6, coreBounds = 280, excludeObjects = []
 }) {
   const origin = -264;
   const active = new Map();
+  const coreCells = new Map();
+  const coreGeometryRefs = new Map();
   const materials = {
     ground: new THREE.MeshStandardMaterial({ color: 0x59665d, roughness: 1 }),
     road: new THREE.MeshStandardMaterial({ color: 0x303a3e, roughness: 1 }),
@@ -142,7 +144,93 @@ export function createWorldStreamer({
     active.delete(cell.key);
   }
 
+  // Partition the original central-city meshes into cells too. Their CPU geometry
+  // remains available for re-upload, while distant GPU buffers are released.
+  function collectCoreCity() {
+    const excluded = new Set(excludeObjects);
+    const buckets = new Map();
+    for (const object of [...scene.children]) {
+      if (excluded.has(object)) continue;
+      const isLight = !!object.isLight;
+      if (!isLight && !object.isMesh && !object.isInstancedMesh && !object.isGroup) continue;
+      if (object.isGroup && object.children.length === 0) continue;
+
+      let center;
+      if (isLight) {
+        center = object.getWorldPosition(new THREE.Vector3());
+      } else {
+        const bounds = new THREE.Box3().setFromObject(object);
+        if (bounds.isEmpty()) continue;
+        const size = bounds.getSize(new THREE.Vector3());
+        if (size.x > cellSize * 1.55 || size.z > cellSize * 1.55 || size.y > 120) continue;
+        center = bounds.getCenter(new THREE.Vector3());
+      }
+      if (Math.abs(center.x) > coreBounds || Math.abs(center.z) > coreBounds) continue;
+
+      const ix = Math.floor((center.x - origin) / cellSize);
+      const iz = Math.floor((center.z - origin) / cellSize);
+      const key = ix + ':' + iz;
+      let cell = buckets.get(key);
+      if (!cell) {
+        cell = { key, ix, iz, group: new THREE.Group(), geometries: new Set(), active: false };
+        cell.group.name = 'ROOFTYX central city cell ' + key;
+        buckets.set(key, cell);
+      }
+      scene.remove(object);
+      cell.group.add(object);
+      object.traverse?.(node => {
+        if (node.isMesh && node.geometry) cell.geometries.add(node.geometry);
+      });
+      if (object.isMesh && object.geometry) cell.geometries.add(object.geometry);
+    }
+
+    for (const [key, cell] of buckets) {
+      scene.add(cell.group);
+      cell.group.visible = false;
+      coreCells.set(key, cell);
+    }
+  }
+
+  function setCoreCellActive(cell, enabled) {
+    if (cell.active === enabled) return;
+    cell.active = enabled;
+    cell.group.visible = enabled;
+    for (const geometry of cell.geometries) {
+      const count = (coreGeometryRefs.get(geometry) || 0) + (enabled ? 1 : -1);
+      if (count <= 0) {
+        coreGeometryRefs.delete(geometry);
+        geometry.dispose();
+      } else {
+        coreGeometryRefs.set(geometry, count);
+      }
+    }
+  }
+
+  function updateCoreCells(position, movement) {
+    const px = position.x, pz = position.z;
+    const dx = Number(movement.x) || 0, dz = Number(movement.z) || 0;
+    const speed = Number(movement.speed) || 0;
+    const length = Math.hypot(dx, dz);
+    const dirX = length > .01 ? dx / length : 0;
+    const dirZ = length > .01 ? dz / length : 0;
+    for (const cell of coreCells.values()) {
+      const cx = origin + cell.ix * cellSize + cellSize / 2;
+      const cz = origin + cell.iz * cellSize + cellSize / 2;
+      const ox = cx - px, oz = cz - pz;
+      const distance = Math.hypot(ox, oz);
+      let wanted = distance <= loadRadius * cellSize;
+      if (!wanted && speed > 2 && length > .01) {
+        const forward = ox * dirX + oz * dirZ;
+        const lateral = Math.abs(ox * dirZ - oz * dirX);
+        wanted = forward > 0 && forward < cellSize * 3.5 && lateral < cellSize * 1.45;
+      }
+      if (wanted) setCoreCellActive(cell, true);
+      else if (cell.active && distance > unloadRadius * cellSize) setCoreCellActive(cell, false);
+    }
+  }
+
   function update(position, movement = {}) {
+    updateCoreCells(position, movement);
     const px = position.x, pz = position.z;
     const ix = Math.floor((px - origin) / cellSize);
     const iz = Math.floor((pz - origin) / cellSize);
@@ -195,9 +283,12 @@ export function createWorldStreamer({
     }
   }
 
+  collectCoreCity();
+  updateCoreCells(player.position, {});
+
   return {
     update,
     dispose,
-    get activeChunkCount() { return active.size; }
+    get activeChunkCount() { return active.size + [...coreCells.values()].filter(cell => cell.active).length; }
   };
 }
