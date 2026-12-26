@@ -168,7 +168,14 @@ jobs:
           test -s "$APK"
 
           EXPECTED_CERT_SHA256=$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sha256sum | awk '{print tolower($1)}')
-          apksigner verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/rooftyx-apk-signature.txt"
+          ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$ANDROID_SDK_ROOT/build-tools" -type f -name apksigner -print 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error::Android SDK build-tools apksigner was not found under $ANDROID_SDK_ROOT/build-tools."
+            find "$ANDROID_SDK_ROOT" -maxdepth 4 -type f -name apksigner -print 2>/dev/null || true
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/rooftyx-apk-signature.txt"
           ACTUAL_CERT_SHA256=$(sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/rooftyx-apk-signature.txt" | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
           if [ -z "$ACTUAL_CERT_SHA256" ] || [ "$EXPECTED_CERT_SHA256" != "$ACTUAL_CERT_SHA256" ]; then
             echo "::error::The APK is not signed with the preserved ROOFTYX signing key. Install-over-existing updates would fail."
