@@ -63,8 +63,13 @@ jobs:
               cp "$RUNNER_TEMP/rooftyx-key/debug.keystore" "$HOME/.android/debug.keystore"
               echo "Restored the existing ROOFTYX signing key from its latest unexpired artifact."
             else
+              RELEASE_COUNT=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=1" --jq 'length')
+              if [ "$RELEASE_COUNT" -gt 0 ]; then
+                echo "::error::A ROOFTYX release already exists, but its permanent signing key could not be restored. Refusing to generate a new key because that would break install-over-existing updates."
+                exit 1
+              fi
               keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ROOFTYX Test,O=The Trackers,C=TN"
-              echo "Created the initial ROOFTYX signing key. Save it as a GitHub Actions Secret before relying on future updates."
+              echo "Created the first ROOFTYX signing key. It will be preserved as a workflow artifact for every later update."
             fi
           fi
           mkdir -p "$RUNNER_TEMP/rooftyx-key-artifact"
@@ -154,6 +159,26 @@ jobs:
         run: |
           cd android
           ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK package, version and permanent signing certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+
+          EXPECTED_CERT_SHA256=$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sha256sum | awk '{print tolower($1)}')
+          apksigner verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/rooftyx-apk-signature.txt"
+          ACTUAL_CERT_SHA256=$(sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/rooftyx-apk-signature.txt" | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          if [ -z "$ACTUAL_CERT_SHA256" ] || [ "$EXPECTED_CERT_SHA256" != "$ACTUAL_CERT_SHA256" ]; then
+            echo "::error::The APK is not signed with the preserved ROOFTYX signing key. Install-over-existing updates would fail."
+            cat "$RUNNER_TEMP/rooftyx-apk-signature.txt"
+            exit 1
+          fi
+
+          echo "Verified stable ROOFTYX signing certificate: $ACTUAL_CERT_SHA256"
+          echo "Android versionCode: $GITHUB_RUN_NUMBER"
+          echo "Android versionName: 1.0.$GITHUB_RUN_NUMBER"
 
       - name: Name the downloadable game APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/ROOFTYX.apk"
