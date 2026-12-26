@@ -231,6 +231,7 @@ export function createWorldStreamer({
 
   function update(position, movement = {}) {
     updateCoreCells(position, movement);
+    const px = position.x, pz = position.z;
     const ix = Math.floor((px - origin) / cellSize);
     const iz = Math.floor((pz - origin) / cellSize);
     const dx = Number(movement.x) || 0;
