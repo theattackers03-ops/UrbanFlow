@@ -19,23 +19,28 @@ The central conflict is not simply to defeat a villain. Kai must decide how to e
 
 ## Main cast
 
-| Character | Role | Motivation and story function |
+| Character | Role | Story function |
 |---|---|---|
-| Kai Reed | Protagonist | A resourceful runner searching for Noah; player-controlled. |
-| Noah Reed | Missing brother | Left route recordings and encrypted clues; his trail drives the main story. |
-| Maya Cross | Hacker / engineer | Wants to dismantle SKYLINE without harming ordinary users. |
-| Jax Morgan | Rival runner | Competitive, proud, and initially distrustful; can become an ally. |
-| Elena Vale | Journalist | Needs verifiable evidence and protection for her sources. |
-| Victor Hale | VANTEX executive | Wants to preserve Project SKYLINE and his control over the city narrative. |
-| Rico Alvarez | Mechanic | Maintains vehicles and helps Kai reach restricted districts. |
-| Sgt. Tariq Shaw | Police investigator | Separates genuine public danger from VANTEX manipulation; not every officer is corrupt. |
-| Dr. Sofia Blake | Emergency physician | Runs a community clinic and gives rescue / supply missions. |
-| Dr. Evelyn Hart | Research scientist | Knows the medical and ethical consequences of SKYLINE experiments. |
-| Leon Cross | Harbour coordinator | Knows the dock workers and the hidden freight routes. |
-| Axel Stone | Street racer | Organises legal and illegal races; offers driving challenges. |
-| Nadia Vance | Neighbourhood organiser | Connects residents and coordinates evacuation / community support. |
-| Mina Al-Mansoor | Radio host | Broadcasts verified reports and gives city-wide leads. |
-| Dante “Fuse” Cole | Rooftop courier | Knows hidden routes, shortcuts and rooftop time trials. |
+| Kai Reed | Protagonist | The player-controlled lead who searches for his missing brother and uncovers PROJECT SKYLINE. |
+| Noah Reed | Missing older brother | His disappearance and recorded clues drive the central mystery. |
+| Maya Cross | Close ally, fighter and trainer | Helps Kai survive, trains him and becomes a trusted field ally. |
+| Jax Morgan | Driver and racer | Connects the story to cars, racing and the city's driving networks. |
+| Elena Vale | Journalist and investigator | Verifies evidence, protects sources and helps expose VANTEX. |
+| Iris Chen | Technology and hacking specialist | Understands the digital systems behind PROJECT SKYLINE. |
+| Rico Alvarez | Harbor contact and alliance builder | Connects Kai with dock workers, port routes and local groups. |
+| Samir Haddad | Workshop owner and safehouse contact | Provides repairs, equipment support and safe places to regroup. |
+| Lena Brooks | Paramedic and rescue specialist | Leads rescue, medical-supply and emergency-response missions. |
+| Ethan Ward | Police investigator | Investigates the case and helps separate evidence from manufactured accusations. |
+| Victor Hale | Main antagonist; VANTEX executive | Protects VANTEX and the PROJECT SKYLINE operation. |
+| Dante Voss | VANTEX security leader | Enforces the corporation's interests; his loyalty and role can evolve as the story progresses. |
+| Marcus Cole | Corrupt police officer | Uses his position to obstruct the investigation and protect VANTEX interests. |
+| Tarek Mansour | Neutral port mechanic | A practical harbor contact whose help depends on how Kai treats the local community. |
+| Sora Takahashi | Potential ally and route designer | Knows unusual ways through the city and can help open alternate mission approaches. |
+| Deputy Carla Vance | Tactical police officer; partly honest antagonist | Can oppose Kai while still acting according to her own view of public safety. |
+| Rami Darwish | Independent bakery and community-council owner | Connects neighborhood residents and supports community missions. |
+| Noor Al-Khatib | Environmental researcher | Investigates environmental effects around the city and provides evidence beyond VANTEX's official claims. |
+
+Characters enter gradually in the districts and chapters where their work and relationships make sense. Do not place the entire cast in the opening area or turn every character into a mission giver.
 
 ## Eight-chapter main campaign
 
