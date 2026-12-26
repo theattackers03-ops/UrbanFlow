@@ -136,13 +136,13 @@ const cityAssetLoader=new GLTFLoader();
 let lobbyCityBackdrop=null;
 // CC0 city-street diorama used as a lobby-only scenic backdrop.
 cityAssetLoader.load('https://mint.gg/free-3d-models/download/low-poly-city-street.glb',gltf=>{lobbyCityBackdrop=gltf.scene;lobbyCityBackdrop.scale.setScalar(20);lobbyCityBackdrop.position.set(0,0,42);lobbyCityBackdrop.rotation.y=Math.PI;lobbyCityBackdrop.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=false;node.frustumCulled=true}});lobbyCityBackdrop.visible=false;scene.add(lobbyCityBackdrop)},undefined,error=>console.warn('ROOFTYX lobby city backdrop unavailable:',error));
-async function addCityModel(url,sites,bounds){
+async function addCityModel(url,sites,bounds,scale=1){
  try{
   const gltf=await cityAssetLoader.loadAsync(url);
   const source=gltf.scene;
   for(const site of sites){
    const model=source.clone(true);
-   model.position.set(site[0],0,site[1]);
+   model.position.set(site[0],0,site[1]);model.scale.setScalar(scale);
    model.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=false;node.frustumCulled=true}});
    scene.add(model);
    solidBuildings.push({x:site[0],z:site[1],w:bounds.w,h:bounds.h,d:bounds.d});
@@ -152,7 +152,9 @@ async function addCityModel(url,sites,bounds){
 }
 Promise.all([
  addCityModel('https://vinish-models.pages.dev/low-poly-city/office-tower.glb',[[100,30],[-100,-30]],{w:14,h:50.43,d:16}),
- addCityModel('https://vinish-models.pages.dev/low-poly-city/apartment-block.glb',[[100,-30],[-100,30],[30,100],[-30,-100]],{w:18.6,h:21.4,d:12.9})
+ addCityModel('https://vinish-models.pages.dev/low-poly-city/apartment-block.glb',[[100,-30],[-100,30],[30,100],[-30,-100]],{w:18.6,h:21.4,d:12.9}),
+ // Free CC0 textured suburban house model, scaled from its published GLB dimensions.
+ addCityModel('https://mint.gg/free-3d-models/download/low-poly-suburban-house.glb',[[-92,-92],[92,92],[-92,92]],{w:17.1,h:10.8,d:11},9)
 ]).then(results=>{if(results.some(Boolean))console.info('ROOFTYX external city architecture loaded')});
 // Quality-scaled city detail: low/medium use light proxy buildings; high+ streams textured CC0 GLB buildings and shops.
 const cityDetailRecords=[];
