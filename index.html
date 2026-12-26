@@ -121,6 +121,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Water } from 'three/addons/objects/Water.js';
 import { createClient } from '@supabase/supabase-js';
+import { createWorldStreamer } from './world-streaming.js';
 const SUPABASE_URL='https://flccgnvgruahtmwqszmy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Sc53TP-bIBFHh6zwMRlZIg_lH_lGi33';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -300,11 +301,28 @@ function loadCityDetail(record){
   scene.add(model);record.model=model;record.loading=false;updateCityLOD();
  },undefined,error=>{record.failed=true;record.loading=false;console.warn('ROOFTYX detailed city asset unavailable:',record.spec.url,error)});
 }
+function disposeCityDetail(model){
+ model.traverse(node=>{
+  if(!node.isMesh)return;
+  node.geometry?.dispose();
+  const materials=Array.isArray(node.material)?node.material:[node.material];
+  for(const material of materials){
+   if(!material)continue;
+   for(const key of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap','displacementMap'])material[key]?.dispose();
+   material.dispose();
+  }
+ });
+}
 function updateCityLOD(){
  const detailQuality=quality!=='low',range=quality==='extreme'?260:quality==='ultra'?205:quality==='high'?145:105;
  for(const record of cityDetailRecords){
   const distance=Math.hypot(player.position.x-record.spec.x,player.position.z-record.spec.z);
   if(detailQuality&&distance<95&&!record.model&&!record.loading&&!record.failed)loadCityDetail(record);
+  if(record.model&&distance>range+55){
+   scene.remove(record.model);
+   disposeCityDetail(record.model);
+   record.model=null;
+  }
   const showDetailed=detailQuality&&!!record.model&&distance<range;
   record.proxy.visible=!showDetailed;
   if(record.model)record.model.visible=showDetailed;
@@ -318,7 +336,8 @@ for(let i=0;i<22;i++){const x=-19+(i%8)*5.2,z=78+Math.floor(i/8)*9,s=.75+cityRan
 const lamp=mat(0x263238),bulbMat=new THREE.MeshStandardMaterial({color:0xffe2a2,emissive:0xffb84d,emissiveIntensity:0});nightEmissiveMaterials.push(bulbMat);for(const axis of ['x','z'])for(const p of [-66,0,66])for(let n=-4;n<=4;n++){const x=axis==='x'?p-5.4:n*22,z=axis==='z'?p-5.4:n*22;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,4.3,7),lamp);pole.position.set(x,2.15,z);scene.add(pole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.15,8,6),bulbMat);bulb.position.set(x+.5,4.15,z);scene.add(bulb);const lampLight=new THREE.PointLight(0xffd28a,0,19,2);lampLight.position.set(x+.5,4.05,z);scene.add(lampLight);nightLamps.push(lampLight);bulb.userData.lamp=true}
 
 block(-8,-5,3,1.1,2,0xd0a36c,'vault');block(-1,-11,3.5,2.1,2.5,0x9c7662,'climb');block(7,-17,5,1.2,2,0xc2c6c1,'vault');block(13,-8,2,3.2,2,0x8c7770,'climb');block(19,2,4,1,2,0xc2c6c1,'vault');block(-17,0,2,4,2,0x777b86,'wall');for(let i=0;i<12;i++)block(-27+i*5,10,1.1,1.5,1.1,0x9b8c78,'vault');
-const player=new THREE.Group();scene.add(player);const bodyMat=mat(0x16a085,.65),skinMat=mat(0xe7b995),pantsMat=mat(0x152b3a);
+const player=new THREE.Group();scene.add(player);
+const worldStreamer=createWorldStreamer({THREE,scene,player,solidBuildings,cellSize:66,loadRadius:2.15,unloadRadius:3.6,coreBounds:280});const bodyMat=mat(0x16a085,.65),skinMat=mat(0xe7b995),pantsMat=mat(0x152b3a);
 const rig=new THREE.Group();player.add(rig);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,5,10),bodyMat);body.position.y=1.12;rig.add(body);
 const chest=new THREE.Mesh(new THREE.BoxGeometry(.57,.42,.29),bodyMat);chest.position.set(0,1.28,0);rig.add(chest);
@@ -948,7 +967,7 @@ updatePlayerAnimation(dt,moving,sprinting);
 player.position.x=THREE.MathUtils.clamp(player.position.x,-270,270);player.position.z=THREE.MathUtils.clamp(player.position.z,-270,270);
 for(const g of pickups){if(g.visible){g.rotation.y+=dt*1.8;g.position.y=.85+Math.sin(t*.002+g.position.x)*.12;if(g.position.distanceTo(new THREE.Vector3(player.position.x,player.position.y+.8,player.position.z))<1.15){g.visible=false;gems+=10;persist();storyEvent('gems');burst(g.position,0x48ff91,16);gameSfx('pickup');toast('+10 green gems')}}}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.v.y-=7*dt;p.m.position.addScaledVector(p.v,dt);p.m.material.opacity=Math.max(0,p.life/.55);if(p.life<=0){scene.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();particles.splice(i,1)}}
-camBob=THREE.MathUtils.lerp(camBob,moving&&onGround?Math.sin(walk*2)*.045:0,.08);if(lobby.classList.contains('open')){rig.visible=true;const lobbyCam=new THREE.Vector3(0,2.45,.15);camera.position.lerp(lobbyCam,.055);camera.fov=34;camera.updateProjectionMatrix();camera.lookAt(0,1.05,5);player.rotation.y=0;if(lobbyCityBackdrop)lobbyCityBackdrop.visible=true}else{const target=new THREE.Vector3(player.position.x,player.position.y+1.18+camBob,player.position.z),horizontal=5*Math.cos(cameraPitch),desired=third?new THREE.Vector3(player.position.x-Math.sin(cameraYaw)*horizontal,player.position.y+3.1+Math.sin(cameraPitch)*5,player.position.z-Math.cos(cameraYaw)*horizontal):new THREE.Vector3(player.position.x,player.position.y+1.62,player.position.z);rig.visible=third;camera.position.lerp(desired,third?.16:.32);const viewDir=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch),Math.sin(cameraPitch),Math.cos(cameraYaw)*Math.cos(cameraPitch));camera.fov=THREE.MathUtils.lerp(camera.fov,sprinting&&moving&&onGround?76:70,.06);camera.updateProjectionMatrix();camera.lookAt(third?target:desired.clone().add(viewDir));if(lobbyCityBackdrop)lobbyCityBackdrop.visible=false}renderer.render(scene,camera);fpsFrames++;if(t-fpsSampleStart>=1000){const elapsed=t-fpsSampleStart,measuredFPS=fpsFrames*1000/elapsed;document.querySelector('#fpsReadout').textContent=String(Math.round(measuredFPS));fpsFrames=0;fpsSampleStart=t}if((Math.floor(t/300)!==Math.floor((t-dt*1000)/300)))updateCityLOD();if(t-lastMapDraw>200){lastMapDraw=t;drawMap(mapMini)}if(t-lastWaypointUi>100){lastWaypointUi=t;updateWaypointUI()}requestAnimationFrame(frame)}
+camBob=THREE.MathUtils.lerp(camBob,moving&&onGround?Math.sin(walk*2)*.045:0,.08);if(lobby.classList.contains('open')){rig.visible=true;const lobbyCam=new THREE.Vector3(0,2.45,.15);camera.position.lerp(lobbyCam,.055);camera.fov=34;camera.updateProjectionMatrix();camera.lookAt(0,1.05,5);player.rotation.y=0;if(lobbyCityBackdrop)lobbyCityBackdrop.visible=true}else{const target=new THREE.Vector3(player.position.x,player.position.y+1.18+camBob,player.position.z),horizontal=5*Math.cos(cameraPitch),desired=third?new THREE.Vector3(player.position.x-Math.sin(cameraYaw)*horizontal,player.position.y+3.1+Math.sin(cameraPitch)*5,player.position.z-Math.cos(cameraYaw)*horizontal):new THREE.Vector3(player.position.x,player.position.y+1.62,player.position.z);rig.visible=third;camera.position.lerp(desired,third?.16:.32);const viewDir=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch),Math.sin(cameraPitch),Math.cos(cameraYaw)*Math.cos(cameraPitch));camera.fov=THREE.MathUtils.lerp(camera.fov,sprinting&&moving&&onGround?76:70,.06);camera.updateProjectionMatrix();camera.lookAt(third?target:desired.clone().add(viewDir));if(lobbyCityBackdrop)lobbyCityBackdrop.visible=false}renderer.render(scene,camera);fpsFrames++;if(t-fpsSampleStart>=1000){const elapsed=t-fpsSampleStart,measuredFPS=fpsFrames*1000/elapsed;document.querySelector('#fpsReadout').textContent=String(Math.round(measuredFPS));fpsFrames=0;fpsSampleStart=t}if((Math.floor(t/300)!==Math.floor((t-dt*1000)/300))){worldStreamer.update(player.position,{x,z,speed:currentMoveSpeed});updateCityLOD();}if(t-lastMapDraw>200){lastMapDraw=t;drawMap(mapMini)}if(t-lastWaypointUi>100){lastWaypointUi=t;updateWaypointUI()}requestAnimationFrame(frame)}
 camera.position.set(0,4,10);requestAnimationFrame(frame);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);applyGraphics()});
 
 /* Complete UI localization: Arabic and English are independent, saved language modes. */
