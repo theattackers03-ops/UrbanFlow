@@ -20,7 +20,7 @@ ROOFTYX is a realistic open-world action-adventure. Parkour is one movement syst
 
 ## Story and mission status
 
-The project has a written story bible with the eight-chapter Kai Reed / Noah Reed / VANTEX storyline and a larger cast. The playable build does **not** yet contain the full eight-chapter campaign, all planned characters, cinematic scenes, dialogue trees or the complete mission set. The current in-game mission logic is an early prototype and must not be confused with the full written campaign.
+The project has a written story bible with the eight-chapter Kai Reed / Noah Reed / VANTEX storyline and a larger cast. The playable build currently contains only a small prologue prototype and Samir Haddad as its first named story contact. It does **not** yet contain the full eight-chapter campaign, all planned characters, cinematic scenes, dialogue trees or the complete mission set. Kai Reed is identified as the story protagonist, but his final unique character appearance is still pending. The current in-game mission logic is an early prototype and must not be confused with the full written campaign.
 
 ## World design and planned districts
 
