@@ -19,7 +19,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Audit production dependencies
+      - name: Show audited Vite and tar versions
+        run: npm ls vite tar --all
+
+      - name: Audit all dependencies
         run: npm audit --audit-level=high
       - name: Verify Vite production build
         run: npm run build
