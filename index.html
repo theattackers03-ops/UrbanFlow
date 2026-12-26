@@ -337,7 +337,7 @@ const lamp=mat(0x263238),bulbMat=new THREE.MeshStandardMaterial({color:0xffe2a2,
 
 block(-8,-5,3,1.1,2,0xd0a36c,'vault');block(-1,-11,3.5,2.1,2.5,0x9c7662,'climb');block(7,-17,5,1.2,2,0xc2c6c1,'vault');block(13,-8,2,3.2,2,0x8c7770,'climb');block(19,2,4,1,2,0xc2c6c1,'vault');block(-17,0,2,4,2,0x777b86,'wall');for(let i=0;i<12;i++)block(-27+i*5,10,1.1,1.5,1.1,0x9b8c78,'vault');
 const player=new THREE.Group();scene.add(player);
-const worldStreamer=createWorldStreamer({THREE,scene,player,solidBuildings,cellSize:66,loadRadius:2.15,unloadRadius:3.6,coreBounds:280,excludeObjects:[...cloudGroups,sunOrb,moonOrb,stars,rain,canal]});const bodyMat=mat(0x16a085,.65),skinMat=mat(0xe7b995),pantsMat=mat(0x152b3a);
+const worldStreamer=createWorldStreamer({THREE,scene,player,solidBuildings,cellSize:66,loadRadius:2.15,unloadRadius:3.6,coreBounds:280,excludeObjects:[...cloudGroups,hemi,sun,sunOrb,moonOrb,stars,rain,canal]});const bodyMat=mat(0x16a085,.65),skinMat=mat(0xe7b995),pantsMat=mat(0x152b3a);
 const rig=new THREE.Group();player.add(rig);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,5,10),bodyMat);body.position.y=1.12;rig.add(body);
 const chest=new THREE.Mesh(new THREE.BoxGeometry(.57,.42,.29),bodyMat);chest.position.set(0,1.28,0);rig.add(chest);
