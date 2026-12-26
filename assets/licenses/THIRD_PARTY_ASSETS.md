@@ -15,3 +15,20 @@
 - Bundled models: assets/vehicles/quaternius_police_car.glb and quaternius_sedan.glb.
 
 Keep this provenance notice with the redistributed assets.
+
+## ROOFTYX living-city children and wildlife assets
+
+The following externally hosted GLB models are loaded by `living-city.js` from their publishers' CDN. All Mint models below are CC0 1.0 Universal (commercial use, modification and redistribution permitted, no attribution required). Keep this record with the project.
+
+| In-game role | Asset | Source / license |
+|---|---|---|
+| Child NPC — boy | Realistic Kid | https://mint.gg/free-3d-models/realistic-kid — CC0 1.0 |
+| Child NPC — girl | Realistic Little Girl | https://mint.gg/free-3d-models/realistic-little-girl — CC0 1.0 |
+| Residential pet | Realistic Kitten | https://mint.gg/free-3d-models/realistic-kitten — CC0 1.0 |
+| Residential dog | Cane Corso Dog | https://mint.gg/free-3d-models/cane-corso-dog — CC0 1.0 |
+| Woodland wildlife | White-Tailed Deer Buck | https://mint.gg/free-3d-models/white-tailed-deer-buck — CC0 1.0 |
+| Woodland wildlife | Domestic Rabbit | https://mint.gg/free-3d-models/domestic-rabbit — CC0 1.0 |
+
+The child meshes are static posed GLBs; the first implementation uses gentle group-level idle/turn motion and keeps each child in a family group with an adult guardian. They are not yet full skeletal child locomotion. Animal meshes are also static source meshes; initial behavior is driven by ambient root movement, pausing, hopping for rabbits and fleeing for wild animals. Replace with rigged animation variants in a later pass.
+
+The child and animal GLBs are fetched from the publisher CDN at runtime rather than bundled in this repository. They therefore require network access on first load; a future packaging pass should vendor validated GLBs locally for reliable offline play.
