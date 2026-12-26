@@ -453,10 +453,8 @@ function loadCrowdCharacter(index,url){
   }
  },undefined,error=>console.warn('ROOFTYX crowd GLB unavailable; procedural NPC fallback kept:',url,error));
 }
-loadCrowdCharacter(1,'./assets/npc/crowd_spectator_man_blue_tshirt.glb');
-loadCrowdCharacter(4,'./assets/npc/crowd_mechanic_woman_orange_overalls.glb');
-loadCrowdCharacter(7,'./assets/npc/crowd_marshal_man_orange_vest.glb');
-loadCrowdCharacter(9,'./assets/npc/crowd_spectator_woman_green_polo.glb');
+loadCrowdCharacter(1,'https://raw.githubusercontent.com/kayquer/low-poly-characters-rigged-animated/main/models/crowd_spectator_man_blue_tshirt.glb');
+loadCrowdCharacter(4,'https://raw.githubusercontent.com/kayquer/low-poly-characters-rigged-animated/main/models/crowd_mechanic_woman_orange_overalls.glb');
 // Lightweight wanted/dispatch layer. Future combat, theft and assault systems can report events here.
 let cityAlertUntil=0,cityAlertPosition=null,lastCityAlert=0,wantedLevel=0,lastWantedDecay=0,lastWantedUi=0;
 const wantedHud=document.querySelector('#wantedHud'),wantedStars=document.querySelector('#wantedStars'),wantedStatus=document.querySelector('#wantedStatus');
@@ -502,7 +500,7 @@ function makePoliceCar(){
 const policeCar=makePoliceCar();
 // Replace the procedural patrol-car body with a CC0 Kenney GLB when available.
 // The procedural body and animated lightbar remain as a no-network fallback.
-characterAssetLoader.load('./assets/vehicles/quaternius_police_car.glb',gltf=>{
+characterAssetLoader.load('https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/main/packs/kenney-car-kit/models/police/police.glb',gltf=>{
  const model=gltf.scene;
  model.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=false;node.frustumCulled=true}});
  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
@@ -534,23 +532,6 @@ function makeTrafficCar(color,axis,lane,start,speed,phase){
 makeTrafficCar(0x2d7890,'x',-64,-118,5.2,0);makeTrafficCar(0xb6a16f,'x',-68,28,-4.6,1);
 makeTrafficCar(0x9b4d49,'z',-64,112,-5.1,2);makeTrafficCar(0x596c91,'z',-68,-34,4.4,3);
 makeTrafficCar(0x788b80,'x',-2,-90,4.8,4);makeTrafficCar(0x9a9da3,'z',2,86,-4.2,5);
-// Two local CC0 sedans add vehicle silhouette variety; procedural cars remain as fallbacks.
-function loadTrafficCar(index,url){
- const traffic=trafficCars[index];if(!traffic)return;
- characterAssetLoader.load(url,gltf=>{
-  const model=gltf.scene;
-  model.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=false;node.frustumCulled=true}});
-  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
-  model.scale.setScalar(3.45/Math.max(size.x,size.z,.01));
-  model.rotation.y=traffic.axis==='x'?Math.PI/2:0;
-  const fitted=new THREE.Box3().setFromObject(model),center=fitted.getCenter(new THREE.Vector3());
-  model.position.set(-center.x,-fitted.min.y,-center.z);
-  traffic.group.children.forEach(child=>{child.visible=false});
-  traffic.group.add(model);
- },undefined,error=>console.warn('ROOFTYX traffic GLB unavailable; procedural car kept.',error));
-}
-loadTrafficCar(0,'./assets/vehicles/quaternius_sedan.glb');
-loadTrafficCar(3,'./assets/vehicles/quaternius_sedan.glb');
 function updateTraffic(dt){
  for(const car of trafficCars){
   if(car.axis==='x'){car.group.position.x+=car.speed*dt;if(car.group.position.x>126)car.group.position.x=-126;if(car.group.position.x< -126)car.group.position.x=126}
