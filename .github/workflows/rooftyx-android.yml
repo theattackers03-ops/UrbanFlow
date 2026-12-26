@@ -88,6 +88,12 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
 
+      - name: Verify audited dependency versions
+        run: npm ls vite tar --all
+
+      - name: Audit all dependencies before Android packaging
+        run: npm audit --audit-level=high
+
       - name: Generate Android project
         run: |
           npx cap add android
