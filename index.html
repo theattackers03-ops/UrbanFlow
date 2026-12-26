@@ -435,6 +435,29 @@ makePedestrian('z',-4.4,1.02,8,38);makePedestrian('x',-4.4,.74,9,-12);
 makePedestrian('z',4.4,.88,10,-49);makePedestrian('x',4.4,.96,11,52);
 // Two lightweight CC0 GLB crowd characters replace procedural stand-ins when the files load.
 // The original procedural pedestrians remain as an automatic fallback if a network request fails.
+// Crowd animation profiles deliberately vary walk cycles and idle gestures by character.
+const npcAnimationProfiles=[
+ {walk:'andar',gesture:'acenar',interval:8.5},
+ {walk:'andar',gesture:'apontar',interval:10.5},
+ {walk:'andar',gesture:'torcer',interval:12},
+ {walk:'correr',gesture:'acenar',interval:14},
+ {walk:'andar',gesture:'empurrar',interval:11},
+ {walk:'andar',gesture:'apontar',interval:9.5},
+ {walk:'andar',gesture:'acenar',interval:13},
+ {walk:'correr',gesture:'torcer',interval:15},
+ {walk:'andar',gesture:'apontar',interval:12.5},
+ {walk:'andar',gesture:'torcer',interval:10},
+ {walk:'andar',gesture:'acenar',interval:14.5},
+ {walk:'correr',gesture:'apontar',interval:11.5}
+];
+function playNpcClip(p,name,loop=true){
+ if(!p.mixer||!p.animationClips)return;
+ const clip=p.animationClips[name]||p.animationClips.parado;if(!clip||p.currentClip===name)return;
+ const next=p.mixer.clipAction(clip);
+ next.reset();next.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);next.clampWhenFinished=!loop;next.fadeIn(.22).play();
+ if(p.currentAction)p.currentAction.fadeOut(.22);
+ p.currentAction=next;p.currentClip=name;
+}
 function loadCrowdCharacter(index,url){
  const ped=npcPeds[index];if(!ped)return;
  characterAssetLoader.load(url,gltf=>{
@@ -447,16 +470,29 @@ function loadCrowdCharacter(index,url){
   ped.group.children.forEach(child=>{child.visible=false});
   ped.group.add(model);
   if(gltf.animations&&gltf.animations.length){
-   ped.mixer=new THREE.AnimationMixer(model);
-   const clip=gltf.animations.find(a=>/idle|walk|parado|andando|standing/i.test(a.name))||gltf.animations[0];
-   ped.mixer.clipAction(clip).play();
+   ped.mixer=new THREE.AnimationMixer(model);ped.animationClips={};
+   for(const clip of gltf.animations)ped.animationClips[clip.name.toLowerCase()]=clip;
+   ped.animationProfile=npcAnimationProfiles[index]||npcAnimationProfiles[index%npcAnimationProfiles.length];
+   ped.nextGesture=performance.now()+((index%5)+2)*1800;
+   ped.currentClip=null;ped.currentAction=null;ped.gestureUntil=0;
+   playNpcClip(ped,'parado',true);
   }
  },undefined,error=>console.warn('ROOFTYX crowd GLB unavailable; procedural NPC fallback kept:',url,error));
 }
-loadCrowdCharacter(1,'./assets/npc/crowd_spectator_man_blue_tshirt.glb');
-loadCrowdCharacter(4,'./assets/npc/crowd_mechanic_woman_orange_overalls.glb');
-loadCrowdCharacter(7,'./assets/npc/crowd_marshal_man_orange_vest.glb');
-loadCrowdCharacter(9,'./assets/npc/crowd_spectator_woman_green_polo.glb');
+[
+ [0,'crowd_spectator_old_man_straw_hat'],
+ [1,'crowd_spectator_man_blue_tshirt'],
+ [2,'crowd_spectator_old_woman_navy_blazer'],
+ [3,'crowd_spectator_man_gray_jacket'],
+ [4,'crowd_mechanic_woman_orange_overalls'],
+ [5,'crowd_spectator_man_red_tshirt_shorts'],
+ [6,'crowd_mechanic_man_navy_overalls'],
+ [7,'crowd_marshal_man_orange_vest'],
+ [8,'crowd_spectator_woman_purple_jacket'],
+ [9,'crowd_spectator_woman_green_polo'],
+ [10,'crowd_spectator_old_woman_headscarf'],
+ [11,'crowd_driver_woman_green_racing_suit']
+].forEach(([index,name])=>loadCrowdCharacter(index,'./assets/npc/'+name+'.glb'));
 // Lightweight wanted/dispatch layer. Future combat, theft and assault systems can report events here.
 let cityAlertUntil=0,cityAlertPosition=null,lastCityAlert=0,wantedLevel=0,lastWantedDecay=0,lastWantedUi=0;
 const wantedHud=document.querySelector('#wantedHud'),wantedStars=document.querySelector('#wantedStars'),wantedStatus=document.querySelector('#wantedStatus');
@@ -587,7 +623,19 @@ function updatePedestrians(dt){
    }
   }
   p.group.position.x=THREE.MathUtils.clamp(p.group.position.x,-58,58);p.group.position.z=THREE.MathUtils.clamp(p.group.position.z,-58,58);
-  if(p.mixer)p.mixer.update(dt);
+  if(p.mixer){
+   const walking=p.pause<=0;
+   if(p.gestureUntil&&now>=p.gestureUntil){p.gestureUntil=0;p.currentClip=null;p.currentAction=null;playNpcClip(p,walking?p.animationProfile.walk:'parado',true)}
+   if(walking){if(p.currentClip!==p.animationProfile.walk)playNpcClip(p,p.animationProfile.walk,true)}
+   else if(playerDist<7&&p.currentClip!=='acenar'&&p.currentClip!=='apontar'){playNpcClip(p,p.phase%2?'acenar':'apontar',false);p.gestureUntil=now+1500}
+   else if(now>=p.nextGesture&&!p.gestureUntil){
+    playNpcClip(p,p.animationProfile.gesture,false);
+    const clip=p.animationClips[p.animationProfile.gesture];
+    p.gestureUntil=now+(clip?clip.duration*1000:1800);
+    p.nextGesture=p.gestureUntil+p.animationProfile.interval*1000+(p.phase%4)*650;
+   }else if(!p.gestureUntil&&p.currentClip!=='parado')playNpcClip(p,'parado',true);
+   p.mixer.update(dt);
+  }
   const walking=p.pause<=0,swing=walking?(alerted?Math.sin(now*.018+p.phase)*.8:Math.sin(now*.006*p.speed+p.phase)*.48):0;
   p.legs[0].rotation.x=swing;p.legs[1].rotation.x=-swing;p.arms[0].rotation.x=-swing*.82;p.arms[1].rotation.x=swing*.82;
   if(p.knees){p.knees[0].rotation.x=Math.max(0,swing)*.42;p.knees[1].rotation.x=Math.max(0,-swing)*.42}
