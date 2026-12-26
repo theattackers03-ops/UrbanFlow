@@ -155,6 +155,66 @@ jobs:
           print("ROOFTYX immersive full-screen mode enabled.")
           PY
 
+      - name: Bind debug APK signing to the preserved ROOFTYX key
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("android/app/build.gradle")
+          source = path.read_text()
+          marker = "// ROOFTYX_PRESERVED_DEBUG_KEY"
+          if marker not in source:
+              match = re.search(r"android\\s*\\{", source)
+              if not match:
+                  raise SystemExit("Could not locate the Android Gradle configuration block")
+              signing = '''
+              // ROOFTYX_PRESERVED_DEBUG_KEY
+              signingConfigs {
+                  debug {
+                      storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+              '''
+              source = source[:match.end()] + signing + source[match.end():]
+
+          build_types = re.search(r"buildTypes\\s*\\{", source)
+          if not build_types:
+              android_block = re.search(r"android\\s*\\{", source)
+              if not android_block:
+                  raise SystemExit("Could not locate Android block for debug signing")
+              insert = android_block.end()
+              source = source[:insert] + '''
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.debug
+                  }
+              }
+              ''' + source[insert:]
+          else:
+              debug_block = re.search(r"debug\\s*\\{", source[build_types.end():])
+              if not debug_block:
+                  insert = build_types.end()
+                  source = source[:insert] + '''
+                  debug {
+                      signingConfig signingConfigs.debug
+                  }
+                  ''' + source[insert:]
+              else:
+                  start = build_types.end() + debug_block.end()
+                  source = source[:start] + '\\n            signingConfig signingConfigs.debug' + source[start:]
+
+          path.write_text(source)
+          if "ROOFTYX_PRESERVED_DEBUG_KEY" not in source or "signingConfig signingConfigs.debug" not in source:
+              raise SystemExit("Preserved ROOFTYX debug signing configuration was not applied")
+          print("Gradle debug APK signing is explicitly bound to $HOME/.android/debug.keystore")
+          PY
+
       - name: Build installable APK
         run: |
           cd android
@@ -177,6 +237,8 @@ jobs:
           fi
           "$APKSIGNER" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/rooftyx-apk-signature.txt"
           ACTUAL_CERT_SHA256=$(sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/rooftyx-apk-signature.txt" | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          echo "Expected ROOFTYX signing certificate: $EXPECTED_CERT_SHA256"
+          echo "APK signing certificate: $ACTUAL_CERT_SHA256"
           if [ -z "$ACTUAL_CERT_SHA256" ] || [ "$EXPECTED_CERT_SHA256" != "$ACTUAL_CERT_SHA256" ]; then
             echo "::error::The APK is not signed with the preserved ROOFTYX signing key. Install-over-existing updates would fail."
             cat "$RUNNER_TEMP/rooftyx-apk-signature.txt"
