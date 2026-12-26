@@ -148,14 +148,19 @@ const sunOrb=new THREE.Mesh(new THREE.SphereGeometry(4.2,18,14),new THREE.MeshBa
 const starPositions=new Float32Array(360*3);for(let i=0;i<360;i++){const a=Math.random()*Math.PI*2,y=24+Math.random()*92,r=Math.sqrt(Math.max(0,125*125-y*y));starPositions[i*3]=Math.cos(a)*r;starPositions[i*3+1]=y;starPositions[i*3+2]=Math.sin(a)*r}const starGeometry=new THREE.BufferGeometry();starGeometry.setAttribute('position',new THREE.BufferAttribute(starPositions,3));const starMaterial=new THREE.PointsMaterial({color:0xffffff,size:.65,transparent:true,opacity:0,depthWrite:false});const stars=new THREE.Points(starGeometry,starMaterial);scene.add(stars);
 const rainCount=420,rainPositions=new Float32Array(rainCount*3),rainGeometry=new THREE.BufferGeometry();for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*42;rainPositions[i*3+1]=Math.random()*28;rainPositions[i*3+2]=(Math.random()-.5)*42}rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));const rainMaterial=new THREE.PointsMaterial({color:0xb8d9ef,size:.12,transparent:true,opacity:.78,depthWrite:false});const rain=new THREE.Points(rainGeometry,rainMaterial);rain.visible=false;scene.add(rain);
 let weatherOverride=localStorage.getItem('rooftyx_weather')||'AUTO';const nightEmissiveMaterials=[];
-const waterNormals=new THREE.TextureLoader().load('https://threejs.org/examples/textures/waternormals.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping});
-const canalGeometry=new THREE.PlaneGeometry(112,24);
-const canal=new Water(canalGeometry,{textureWidth:512,textureHeight:512,waterNormals,sunDirection:new THREE.Vector3(-.35,1,.2).normalize(),sunColor:0xffffff,waterColor:0x063b55,distortionScale:3.4,fog:true,alpha:.94});
-canal.rotation.x=-Math.PI/2;canal.position.set(0,-.16,112);scene.add(canal);
+// Reflective waterfront: one continuous channel surface, shared by the promenade and two small piers.
+const waterNormals=new THREE.TextureLoader().load('https://threejs.org/examples/textures/waternormals.jpg',t=>{
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;
+ t.repeat.set(4,2);
+ t.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+});
+const canalGeometry=new THREE.PlaneGeometry(168,30,64,16);
+const canal=new Water(canalGeometry,{textureWidth:512,textureHeight:512,waterNormals,sunDirection:new THREE.Vector3(-.35,1,.2).normalize(),sunColor:0xffffff,waterColor:0x07506a,distortionScale:3.8,fog:true,alpha:.97});
+canal.rotation.x=-Math.PI/2;canal.position.set(0,-.16,112);canal.renderOrder=2;scene.add(canal);
 const nightLamps=[];
 for(let x=-132;x<=132;x+=44){const light=new THREE.PointLight(0xffd89a,0,34,2);light.position.set(x,4.05,0);scene.add(light);nightLamps.push(light);const light2=new THREE.PointLight(0xffd89a,0,34,2);light2.position.set(x,4.05,66);scene.add(light2);nightLamps.push(light2)}
 
-function updateEnvironment(dt){worldClock+=dt;weatherClock+=dt;const phase=(worldClock%360)/360,angle=phase*Math.PI*2-Math.PI/2,daylight=THREE.MathUtils.clamp((Math.sin(angle)+.12)/.58,0,1);const weather=weatherOverride==='AUTO'?['CLEAR','CLOUDY','RAIN','FOG'][Math.floor((weatherClock%480)/120)]:weatherOverride;if(weather!==currentWeather){currentWeather=weather;toast(weather==='RAIN'?'Rain is moving in':weather==='FOG'?'Fog is rolling in':weather==='CLOUDY'?'Clouds are gathering':'The sky is clearing')}const sunrise=Math.max(0,1-Math.abs(phase-.25)*16),sunset=Math.max(0,1-Math.abs(phase-.75)*16);skyColor.copy(skyNight).lerp(skyDay,daylight);if(sunrise>.05||sunset>.05)skyColor.lerp(skyDawn,Math.max(sunrise,sunset)*.55);if(weather==='CLOUDY'||weather==='RAIN'||weather==='FOG')skyColor.lerp(new THREE.Color(0x687985),weather==='FOG'?.52:.28);scene.background.copy(skyColor);scene.fog.color.copy(skyColor);scene.fog.near=weather==='FOG'?18:weather==='RAIN'?32:55;scene.fog.far=weather==='FOG'?85:weather==='RAIN'?135:weather==='CLOUDY'?175:225;hemi.intensity=.28+daylight*(weather==='CLOUDY'?.9:1.55);sun.intensity=.12+daylight*(weather==='CLOUDY'?.8:2.05);sun.position.set(player.position.x+Math.cos(angle)*95,Math.max(-8,Math.sin(angle)*82),player.position.z-70);sunOrb.position.copy(sun.position);sunOrb.visible=daylight>.12;moonOrb.position.set(player.position.x-Math.cos(angle)*95,Math.max(8,-Math.sin(angle)*82),player.position.z-65);moonOrb.visible=daylight<.24;stars.position.set(player.position.x,0,player.position.z);starMaterial.opacity=THREE.MathUtils.clamp((.28-daylight)*2.5,0,.85)*(weather==='RAIN'||weather==='FOG'?.35:1);sun.color.setHex(daylight<.18?0x8aa9d8:0xffedcf);const nightFactor=1-daylight;for(const l of nightLamps)l.intensity=nightFactor*2.6;for(const m of nightEmissiveMaterials)m.emissiveIntensity=nightFactor*2.4;canal.material.uniforms.time.value+=dt;rain.visible=weather==='RAIN';cloudMaterial.color.setHex(weather==='FOG'?0xbac6cc:weather==='RAIN'?0x657887:0xe8edf0);cloudMaterial.opacity=weather==='CLEAR'?.24:weather==='FOG'?.86:.78;for(let i=0;i<cloudGroups.length;i++){const g=cloudGroups[i];g.position.x+=dt*(weather==='RAIN'?1.8:weather==='CLEAR'?.65:1.2);if(g.position.x>115)g.position.x=-115}if(rain.visible){for(let i=0;i<rainCount;i++){const k=i*3;rainPositions[k]+=.8*dt;rainPositions[k+1]-=25*dt;rainPositions[k+2]+=1.4*dt;if(rainPositions[k+1]<0){rainPositions[k]=(Math.random()-.5)*42;rainPositions[k+1]=22+Math.random()*8;rainPositions[k+2]=(Math.random()-.5)*42}}rain.position.set(player.position.x,0,player.position.z);rainGeometry.attributes.position.needsUpdate=true}}
+function updateEnvironment(dt){worldClock+=dt;weatherClock+=dt;const phase=(worldClock%360)/360,angle=phase*Math.PI*2-Math.PI/2,daylight=THREE.MathUtils.clamp((Math.sin(angle)+.12)/.58,0,1);const weather=weatherOverride==='AUTO'?['CLEAR','CLOUDY','RAIN','FOG'][Math.floor((weatherClock%480)/120)]:weatherOverride;if(weather!==currentWeather){currentWeather=weather;toast(weather==='RAIN'?'Rain is moving in':weather==='FOG'?'Fog is rolling in':weather==='CLOUDY'?'Clouds are gathering':'The sky is clearing')}const sunrise=Math.max(0,1-Math.abs(phase-.25)*16),sunset=Math.max(0,1-Math.abs(phase-.75)*16);skyColor.copy(skyNight).lerp(skyDay,daylight);if(sunrise>.05||sunset>.05)skyColor.lerp(skyDawn,Math.max(sunrise,sunset)*.55);if(weather==='CLOUDY'||weather==='RAIN'||weather==='FOG')skyColor.lerp(new THREE.Color(0x687985),weather==='FOG'?.52:.28);scene.background.copy(skyColor);scene.fog.color.copy(skyColor);scene.fog.near=weather==='FOG'?18:weather==='RAIN'?32:55;scene.fog.far=weather==='FOG'?85:weather==='RAIN'?135:weather==='CLOUDY'?175:225;hemi.intensity=.28+daylight*(weather==='CLOUDY'?.9:1.55);sun.intensity=.12+daylight*(weather==='CLOUDY'?.8:2.05);sun.position.set(player.position.x+Math.cos(angle)*95,Math.max(-8,Math.sin(angle)*82),player.position.z-70);sunOrb.position.copy(sun.position);sunOrb.visible=daylight>.12;moonOrb.position.set(player.position.x-Math.cos(angle)*95,Math.max(8,-Math.sin(angle)*82),player.position.z-65);moonOrb.visible=daylight<.24;stars.position.set(player.position.x,0,player.position.z);starMaterial.opacity=THREE.MathUtils.clamp((.28-daylight)*2.5,0,.85)*(weather==='RAIN'||weather==='FOG'?.35:1);sun.color.setHex(daylight<.18?0x8aa9d8:0xffedcf);const nightFactor=1-daylight;for(const l of nightLamps)l.intensity=nightFactor*2.6;for(const m of nightEmissiveMaterials)m.emissiveIntensity=nightFactor*2.4;canal.material.uniforms.time.value+=dt*(weather==='RAIN'?1.35:1);canal.material.uniforms.sunDirection.value.copy(sun.position).sub(canal.position).normalize();canal.material.uniforms.waterColor.value.setHex(weather==='RAIN'?0x183847:daylight<.16?0x041d32:weather==='FOG'?0x49616a:0x07506a);rain.visible=weather==='RAIN';cloudMaterial.color.setHex(weather==='FOG'?0xbac6cc:weather==='RAIN'?0x657887:0xe8edf0);cloudMaterial.opacity=weather==='CLEAR'?.24:weather==='FOG'?.86:.78;for(let i=0;i<cloudGroups.length;i++){const g=cloudGroups[i];g.position.x+=dt*(weather==='RAIN'?1.8:weather==='CLEAR'?.65:1.2);if(g.position.x>115)g.position.x=-115}if(rain.visible){for(let i=0;i<rainCount;i++){const k=i*3;rainPositions[k]+=.8*dt;rainPositions[k+1]-=25*dt;rainPositions[k+2]+=1.4*dt;if(rainPositions[k+1]<0){rainPositions[k]=(Math.random()-.5)*42;rainPositions[k+1]=22+Math.random()*8;rainPositions[k+2]=(Math.random()-.5)*42}}rain.position.set(player.position.x,0,player.position.z);rainGeometry.attributes.position.needsUpdate=true}}
 // Natural continuous ground: subtle procedural soil/concrete grain, never a visible editor grid.
 const groundPixels=new Uint8Array(256*256*4);let groundSeed=4817;
 for(let i=0;i<256*256;i++){groundSeed=(groundSeed*1664525+1013904223)>>>0;const n=((groundSeed>>>24)&255)-128;const k=i*4;groundPixels[k]=Math.max(0,91+n*.075);groundPixels[k+1]=Math.max(0,105+n*.08);groundPixels[k+2]=Math.max(0,91+n*.07);groundPixels[k+3]=255}
@@ -163,7 +168,47 @@ const groundTexture=new THREE.DataTexture(groundPixels,256,256,THREE.RGBAFormat)
 const groundMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:groundTexture,roughness:1});
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(560,560),groundMaterial);floor.rotation.x=-Math.PI/2;floor.position.y=-.09;floor.receiveShadow=true;scene.add(floor);
 const obstacles=[],solidBuildings=[];
+function buildWaterfront(){
+ const group=new THREE.Group();group.name='ROOFTYX reflective canal promenade';
+ const stone=new THREE.MeshStandardMaterial({color:0x777f80,roughness:.88});
+ const paving=new THREE.MeshStandardMaterial({color:0xaaa99d,roughness:.94});
+ const darkStone=new THREE.MeshStandardMaterial({color:0x39474a,roughness:.92});
+ const wood=new THREE.MeshStandardMaterial({color:0x76543b,roughness:.9});
+ const metal=new THREE.MeshStandardMaterial({color:0x26383c,metalness:.55,roughness:.42});
+ const warmLight=new THREE.MeshStandardMaterial({color:0xffd99b,emissive:0x8d5c24,emissiveIntensity:.45});
+ const addBox=(w,h,d,x,y,z,material,collide=false)=>{
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.castShadow=false;mesh.receiveShadow=true;group.add(mesh);
+  if(collide)solidBuildings.push({x,z,w,h,d});
+  return mesh;
+ };
+ for(const side of [-1,1]){
+  const bankZ=112+side*17.1;
+  addBox(168,.62,1.15,0,.03,112+side*15.35,stone,true);
+  addBox(168,.2,3.6,0,.08,bankZ,paving,true);
+  addBox(168,.12,.35,0,.22,112+side*18.9,darkStone);
+  for(let x=-76;x<=76;x+=19){
+   const bollard=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.72,8),metal);
+   bollard.position.set(x,.48,112+side*14.55);group.add(bollard);
+   const cap=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),warmLight);cap.position.set(x,.86,112+side*14.55);group.add(cap);
+  }
+ }
+ for(const x of [-43,43]){
+  addBox(3.8,.34,13,x,.28,119.2,wood,true);
+  for(let z=113;z<=125;z+=2.1)addBox(3.95,.055,.13,x,.47,z,darkStone);
+  for(const px of [x-1.55,x+1.55])for(const z of [114,124]){
+   const post=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,1.25,8),wood);post.position.set(px,-.05,z);group.add(post);
+   const cleat=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.24,8),metal);cleat.position.set(px,.62,z);group.add(cleat);
+  }
+ }
+ for(const side of [-1,1])for(const x of [-65,-22,22,65]){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,3.6,8),metal);pole.position.set(x,1.9,112+side*19.6);group.add(pole);
+  const lamp=new THREE.PointLight(0xffd29a,0,17,2);lamp.position.set(x,3.65,112+side*19.6);group.add(lamp);nightLamps.push(lamp);
+  const globe=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),warmLight);globe.position.copy(lamp.position);group.add(globe);
+ }
+ scene.add(group);
+}
 function block(x,z,w,h,d,color,type='building'){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,h/2,z);scene.add(m);if(type==='building')solidBuildings.push({x,z,w,h,d});else obstacles.push({x,z,w,h,d,type,mesh:m});return m}
+buildWaterfront();
 for(let i=0;i<10;i++){const x=(i-4.5)*13;block(x,-35,9,12+(i%3)*5,9,i%2?0x657b86:0x7c8586);block(x,37,10,16+(i%4)*3,10,0x778b91);block(-48,(i-4.5)*14,9,13+(i%3)*5,9,0x7c8586);block(48,(i-4.5)*14,9,17+(i%3)*4,9,0x657b86)}
 // New outer districts: wider streets, varied skyline, parkland and street lights.
 const road=mat(0x26343a),walkway=mat(0x9a9b91),green=mat(0x365b45),trunk=mat(0x63452e),leaf=mat(0x438451),glass=new THREE.MeshStandardMaterial({color:0x9ed6df,emissive:0x284653,roughness:.25,metalness:.2});
