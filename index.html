@@ -156,7 +156,7 @@ const waterNormals=new THREE.TextureLoader().load('https://threejs.org/examples/
 });
 const canalGeometry=new THREE.PlaneGeometry(168,30,64,16);
 const canal=new Water(canalGeometry,{textureWidth:512,textureHeight:512,waterNormals,sunDirection:new THREE.Vector3(-.35,1,.2).normalize(),sunColor:0xffffff,waterColor:0x07506a,distortionScale:3.8,fog:true,alpha:.97});
-canal.rotation.x=-Math.PI/2;canal.position.set(0,-.16,112);canal.renderOrder=2;scene.add(canal);
+canal.rotation.x=-Math.PI/2;canal.position.set(0,-.035,112);canal.renderOrder=2;scene.add(canal);
 const nightLamps=[];
 for(let x=-132;x<=132;x+=44){const light=new THREE.PointLight(0xffd89a,0,34,2);light.position.set(x,4.05,0);scene.add(light);nightLamps.push(light);const light2=new THREE.PointLight(0xffd89a,0,34,2);light2.position.set(x,4.05,66);scene.add(light2);nightLamps.push(light2)}
 
@@ -184,7 +184,7 @@ function buildWaterfront(){
  for(const side of [-1,1]){
   const bankZ=112+side*17.1;
   addBox(168,.62,1.15,0,.03,112+side*15.35,stone,true);
-  addBox(168,.2,3.6,0,.08,bankZ,paving,true);
+  addBox(168,.12,3.6,0,-.025,bankZ,paving,false);
   addBox(168,.12,.35,0,.22,112+side*18.9,darkStone);
   for(let x=-76;x<=76;x+=19){
    const bollard=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.72,8),metal);
@@ -193,11 +193,11 @@ function buildWaterfront(){
   }
  }
  for(const x of [-43,43]){
-  addBox(3.8,.34,13,x,.28,119.2,wood,true);
-  for(let z=113;z<=125;z+=2.1)addBox(3.95,.055,.13,x,.47,z,darkStone);
+  addBox(3.8,.16,13,x,.08,119.2,wood,false);
+  for(let z=113;z<=125;z+=2.1)addBox(3.95,.035,.13,x,.18,z,darkStone);
   for(const px of [x-1.55,x+1.55])for(const z of [114,124]){
-   const post=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,1.25,8),wood);post.position.set(px,-.05,z);group.add(post);
-   const cleat=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.24,8),metal);cleat.position.set(px,.62,z);group.add(cleat);
+   const post=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,1.25,8),wood);post.position.set(px,-.16,z);group.add(post);
+   const cleat=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.24,8),metal);cleat.position.set(px,.31,z);group.add(cleat);
   }
  }
  for(const side of [-1,1])for(const x of [-65,-22,22,65]){
