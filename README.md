@@ -1,6 +1,6 @@
-# ROOFTYX: City Parkour
+# ROOFTYX — A Realistic Open World Action Adventure
 
-ROOFTYX is a mobile-first 3D open-world parkour game for Android. The project started from the goal of a realistic open-world parkour multiplayer game and is being developed in playable stages.
+ROOFTYX is a realistic open-world action-adventure set in Nova Heights, built for Android. Driving, exploration, missions, city life, combat and parkour are core systems; parkour is one way to move through the world, not the entire game.
 
 ## Current city-life test build
 
