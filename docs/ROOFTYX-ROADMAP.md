@@ -2,10 +2,10 @@
 
 ## Confirmed project identity
 - Game title: **ROOFTYX**
-- Full display title: **ROOFTYX: City Parkour**
+- Full display title: **ROOFTYX: A Realistic Open World Action Adventure**
 - Publisher / ecosystem: **THE TRACKERS**
 - Target: Android APK first, with phone-friendly touch controls.
-- Original project description: **Realistic Open-World Parkour Multiplayer Game**.
+- Original project description: **A living city. A dangerous story. A world without boundaries.**.
 
 ## Features already in the prototype
 - 3D city exploration with streets, buildings, parkland, obstacles and map.
@@ -51,4 +51,4 @@
 - Do not announce a new APK as ready until the Android build, release upload, catalog sync and portal deployment have all succeeded.
 
 ## Important scope distinction
-The original confirmed concept is a realistic open-world parkour multiplayer game. Specific features in the expansion lists above are the development plan, not claims that every system is already complete. The public multiplayer channel is experimental until tested with multiple real devices.
+The confirmed concept is a realistic open-world action-adventure. Parkour is one of several core gameplay systems; online multiplayer remains a later development stage. Specific features in the expansion lists above are the development plan, not claims that every system is already complete. The public multiplayer channel is experimental until tested with multiple real devices.
