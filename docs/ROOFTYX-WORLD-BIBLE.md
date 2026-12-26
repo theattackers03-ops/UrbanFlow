@@ -1,13 +1,13 @@
 # ROOFTYX — NOVA HEIGHTS World & Story Bible
 
 Status: **approved design direction; not all content is implemented in the playable build.**
-Game: ROOFTYX: City Parkour
+Game: ROOFTYX — A Realistic Open World Action Adventure
 Developer credit: broken_crown_1
 Setting: Nova Heights, a fictional coastal city.
 
 ## Core promise
 
-ROOFTYX is an open-world action-adventure whose signature is expressive parkour. Parkour is the primary way to read, cross and master the city, but the player can also investigate, sneak, rescue people, hack fictional devices, race, drive, help residents and confront threats. Missions should support multiple solutions whenever practical: rooftop route, street route, stealth route or direct action.
+ROOFTYX is a realistic open-world action-adventure. The city, its people, vehicles, investigations, missions, combat, economy and choices all matter. Parkour is one important traversal system among several, not the sole focus. Players can spend long sessions driving, exploring, meeting residents, working, investigating, racing or following the story without needing to complete parkour challenges. Missions should support multiple solutions whenever practical: rooftop route, street route, stealth route or direct action.
 
 ## Story premise
 
