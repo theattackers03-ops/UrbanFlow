@@ -855,14 +855,14 @@ document.querySelector('#clearWaypoint').onclick=()=>{targetWaypoint=null;update
 document.querySelector('#mapClose').onclick=()=>mapFull.classList.remove('open');
 let layout=JSON.parse(localStorage.getItem('rooftyx_controls')||'{}');
 const savedTargetFPS=localStorage.getItem('rooftyx_targetfps');
-const storedTargetFPS=savedTargetFPS===null?30:Number(savedTargetFPS);
-let targetFPS=storedTargetFPS===0?0:([30,60,90,120].includes(storedTargetFPS)?storedTargetFPS:60),quality=localStorage.getItem('rooftyx_quality')||'medium',lastFrameTime=0,fpsFrames=0,fpsSampleStart=performance.now();
+const storedTargetFPS=savedTargetFPS===null?60:Number(savedTargetFPS);
+let targetFPS=storedTargetFPS===0?0:([30,60,90,120].includes(storedTargetFPS)?storedTargetFPS:60),quality=localStorage.getItem('rooftyx_quality')||'high',lastFrameTime=0,fpsFrames=0,fpsSampleStart=performance.now();
 localStorage.setItem('rooftyx_targetfps',String(targetFPS));
 let graphicsBaseRatio=1,lastMapDraw=0,lastWaypointUi=0;
 function applyLayout(){const size=Number(localStorage.getItem('rooftyx_btnsize')||100),opacity=Number(localStorage.getItem('rooftyx_btnopacity')||85),stickSize=Number(localStorage.getItem('rooftyx_sticksize')||100);document.querySelectorAll('.control').forEach(el=>{el.style.transform='scale('+size/100+')';el.style.opacity=opacity/100});stick.style.transform='scale('+stickSize/100+')';for(const [id,p] of Object.entries(layout)){const el=document.getElementById(id);if(el){el.style.position='fixed';el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.right='auto';el.style.bottom='auto';el.style.zIndex='4'}}}
 function saveLayout(){localStorage.setItem('rooftyx_controls',JSON.stringify(layout))}
 function applyGraphics(){
- const profiles={low:{ratio:.65,shadows:false,fog:145,anisotropy:1,details:false},medium:{ratio:.78,shadows:false,fog:190,anisotropy:2,details:true},high:{ratio:.90,shadows:true,fog:250,anisotropy:4,details:true},ultra:{ratio:1,shadows:true,fog:310,anisotropy:6,details:true},extreme:{ratio:1.05,shadows:true,fog:360,anisotropy:8,details:true}};
+ const profiles={low:{ratio:.70,shadows:false,fog:160,anisotropy:1,details:false},medium:{ratio:.90,shadows:true,fog:225,anisotropy:4,details:true},high:{ratio:1,shadows:true,fog:280,anisotropy:6,details:true},ultra:{ratio:1.05,shadows:true,fog:340,anisotropy:8,details:true},extreme:{ratio:1.12,shadows:true,fog:420,anisotropy:8,details:true}};
  const p=profiles[quality]||profiles.high;graphicsBaseRatio=p.ratio;const scale=Math.min(devicePixelRatio,p.ratio);
  renderer.setPixelRatio(scale);renderer.setSize(innerWidth,innerHeight);
  renderer.shadowMap.enabled=p.shadows;renderer.shadowMap.type=THREE.PCFShadowMap;
