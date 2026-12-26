@@ -98,6 +98,11 @@ function block(x,z,w,h,d,color,type='building'){const m=new THREE.Mesh(new THREE
 for(let i=0;i<10;i++){const x=(i-4.5)*13;block(x,-35,9,12+(i%3)*5,9,i%2?0x657b86:0x7c8586);block(x,37,10,16+(i%4)*3,10,0x778b91);block(-48,(i-4.5)*14,9,13+(i%3)*5,9,0x7c8586);block(48,(i-4.5)*14,9,17+(i%3)*4,9,0x657b86)}
 // New outer districts: wider streets, varied skyline, parkland and street lights.
 const road=mat(0x26343a),walkway=mat(0x9a9b91),green=mat(0x365b45),trunk=mat(0x63452e),leaf=mat(0x438451),glass=new THREE.MeshStandardMaterial({color:0x9ed6df,emissive:0x284653,roughness:.25,metalness:.2});
+// Subtle asphalt grain keeps long road surfaces from looking like flat colored blocks.
+const asphaltPixels=new Uint8Array(128*128*4);let asphaltSeed=2917;
+for(let i=0;i<128*128;i++){asphaltSeed=(asphaltSeed*1664525+1013904223)>>>0;const n=(asphaltSeed>>>24)&255,k=i*4,v=47+Math.floor(n*.035);asphaltPixels[k]=v;asphaltPixels[k+1]=v+3;asphaltPixels[k+2]=v+4;asphaltPixels[k+3]=255}
+const asphaltTexture=new THREE.DataTexture(asphaltPixels,128,128,THREE.RGBAFormat);asphaltTexture.wrapS=asphaltTexture.wrapT=THREE.RepeatWrapping;asphaltTexture.repeat.set(24,2);asphaltTexture.magFilter=THREE.LinearFilter;asphaltTexture.minFilter=THREE.LinearMipmapLinearFilter;asphaltTexture.generateMipmaps=true;asphaltTexture.colorSpace=THREE.SRGBColorSpace;asphaltTexture.needsUpdate=true;road.map=asphaltTexture;road.color.set(0xffffff);road.roughness=1;
+
 function strip(x,z,w,d,y,m){const q=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),m);q.position.set(x,y,z);scene.add(q)}
 for(const p of [-132,-66,0,66,132]){strip(p,0,7,360,.005,road);strip(0,p,360,7,.006,road);strip(p-4.4,0,1.5,360,.015,walkway);strip(p+4.4,0,1.5,360,.015,walkway);strip(0,p-4.4,360,1.5,.015,walkway);strip(0,p+4.4,360,1.5,.015,walkway)}
 // Street layout details: dashed lane separators and zebra crossings at every junction.
@@ -121,6 +126,21 @@ for(const x of [-132,-66,0,66,132])for(const z of [-132,-66,0,66,132]){
  }
 }
 zebraV.count=zebraVCount;zebraH.count=zebraHCount;zebraV.instanceMatrix.needsUpdate=true;zebraH.instanceMatrix.needsUpdate=true;scene.add(zebraV,zebraH);
+// Repeated street lamps placed along the sidewalks, instanced to keep draw calls low.
+const lampPoleGeo=new THREE.CylinderGeometry(.065,.095,5.4,6),lampArmGeo=new THREE.BoxGeometry(.9,.075,.075),lampHeadGeo=new THREE.BoxGeometry(.5,.13,.28);
+const lampPoleMat=mat(0x303b40),lampArmMat=mat(0x303b40),lampGlowMat=new THREE.MeshStandardMaterial({color:0xffe6b1,emissive:0x8d7441,emissiveIntensity:.65,roughness:.35});
+const lampPoles=new THREE.InstancedMesh(lampPoleGeo,lampPoleMat,40),lampArms=new THREE.InstancedMesh(lampArmGeo,lampArmMat,40),lampHeads=new THREE.InstancedMesh(lampHeadGeo,lampGlowMat,40);
+let lampCount=0;
+function addLamp(x,z,alongX,side){
+ const pole=new THREE.Object3D();pole.position.set(x,2.7,z);pole.updateMatrix();lampPoles.setMatrixAt(lampCount,pole.matrix);
+ const arm=new THREE.Object3D();arm.position.set(x+(alongX?side*.45:0),5.25,z+(alongX?0:side*.45));arm.rotation.y=alongX?0:Math.PI/2;arm.updateMatrix();lampArms.setMatrixAt(lampCount,arm.matrix);
+ const head=new THREE.Object3D();head.position.set(x+(alongX?side*.88:0),5.18,z+(alongX?0:side*.88));head.rotation.y=alongX?0:Math.PI/2;head.updateMatrix();lampHeads.setMatrixAt(lampCount,head.matrix);lampCount++;
+}
+for(const p of [-132,-66,0,66,132])for(const q of [-120,-40,40,120]){
+ addLamp(p+(q%80===0?4.8:-4.8),q,true,q%80===0?-1:1);
+ addLamp(q,p+(q%80===0?4.8:-4.8),false,q%80===0?-1:1);
+}
+lampPoles.count=lampCount;lampArms.count=lampCount;lampHeads.count=lampCount;lampPoles.instanceMatrix.needsUpdate=true;lampArms.instanceMatrix.needsUpdate=true;lampHeads.instanceMatrix.needsUpdate=true;scene.add(lampPoles,lampArms,lampHeads);
 // Raised curb lips visually separate asphalt from the pedestrian sidewalks.
 const curbMat=mat(0xb4b3a8);
 for(const p of [-132,-66,0,66,132]){for(const side of [-1,1]){strip(p+side*3.62,0,.16,360,.095,curbMat);strip(0,p+side*3.62,360,.16,.095,curbMat)}}
