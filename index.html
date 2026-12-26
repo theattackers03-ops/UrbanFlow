@@ -769,7 +769,7 @@ const storyMissions=[
  {title:'A VOICE IN STATIC',titleAr:'صوت وسط التشويش',desc:'Speak with Samir Haddad about the damaged recording Noah left behind.',descAr:'تحدث مع سمير حداد عن التسجيل التالف الذي تركه نوح.',type:'talk',goal:1,characterId:'samir_haddad',reward:120},
  {title:'OLD DISTRICT WITNESS',titleAr:'شاهد الحي القديم',desc:'Speak with two residents and verify the VANTEX vehicle sighting.',descAr:'تحدث مع اثنين من السكان وتحقق من مشاهدة مركبة VANTEX.',type:'talk',goal:2,reward:160}
 ];
-let storyIndex=Math.min(2,Math.max(0,Number(localStorage.getItem('rooftyx_story_index')||0))),storyProgress=Number(localStorage.getItem('rooftyx_story_progress')||0),storyActive=localStorage.getItem('rooftyx_story_active')==='true',storyComplete=localStorage.getItem('rooftyx_story_complete')==='true',wasHighForStory=false;
+let storyIndex=Math.min(2,Math.max(0,Number(localStorage.getItem('rooftyx_cold_rooftops_index')||0))),storyProgress=Number(localStorage.getItem('rooftyx_cold_rooftops_progress')||0),storyActive=localStorage.getItem('rooftyx_cold_rooftops_active')==='true',storyComplete=localStorage.getItem('rooftyx_cold_rooftops_complete')==='true',wasHighForStory=false;
 function updateStoryUI(){
  const m=storyMissions[storyIndex];
  const ar=document.documentElement.lang==='ar';
@@ -783,10 +783,10 @@ function updateStoryUI(){
 function startStoryMission(){
  if(storyComplete&&storyIndex<2){storyIndex++;storyProgress=0;storyComplete=false;storyActive=false}
  if(!storyActive&&!storyComplete){storyActive=true;const m=storyMissions[storyIndex],ar=document.documentElement.lang==='ar';toast(ar?'بدأت المهمة: '+m.titleAr:'Mission started: '+m.title)}
- localStorage.setItem('rooftyx_story_index',String(storyIndex));
- localStorage.setItem('rooftyx_story_progress',String(storyProgress));
- localStorage.setItem('rooftyx_story_active',String(storyActive));
- localStorage.setItem('rooftyx_story_complete',String(storyComplete));
+ localStorage.setItem('rooftyx_cold_rooftops_index',String(storyIndex));
+ localStorage.setItem('rooftyx_cold_rooftops_progress',String(storyProgress));
+ localStorage.setItem('rooftyx_cold_rooftops_active',String(storyActive));
+ localStorage.setItem('rooftyx_cold_rooftops_complete',String(storyComplete));
  updateStoryUI();
 }
 function storyEvent(type,amount=1,characterId=null){
@@ -799,9 +799,9 @@ function storyEvent(type,amount=1,characterId=null){
   storyComplete=true;storyActive=false;money+=m.reward;persist();
   toast(document.documentElement.lang==='ar'?'اكتملت المهمة · +$'+m.reward:'Mission complete · +$'+m.reward);
  }
- localStorage.setItem('rooftyx_story_progress',String(storyProgress));
- localStorage.setItem('rooftyx_story_active',String(storyActive));
- localStorage.setItem('rooftyx_story_complete',String(storyComplete));
+ localStorage.setItem('rooftyx_cold_rooftops_progress',String(storyProgress));
+ localStorage.setItem('rooftyx_cold_rooftops_active',String(storyActive));
+ localStorage.setItem('rooftyx_cold_rooftops_complete',String(storyComplete));
  updateStoryUI();
 }
 document.querySelector('#storyMissionButton').onclick=startStoryMission;
