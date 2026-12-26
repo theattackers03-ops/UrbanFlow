@@ -1,5 +1,5 @@
 {
-  "name": "rooftyx-city-parkour",
+  "name": "rooftyx-open-world",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -15,6 +15,9 @@
   },
   "devDependencies": {
     "@capacitor/cli": "7.6.11",
-    "vite": "6.3.5"
+    "vite": "6.4.6"
+  },
+  "overrides": {
+    "tar": "8.2.1"
   }
 }
