@@ -1,13 +1,13 @@
 # ROOFTYX — NOVA HEIGHTS World & Story Bible
 
 Status: **approved design direction; not all content is implemented in the playable build.**
-Game: ROOFTYX: City Parkour
+Game: ROOFTYX — A Realistic Open World Action Adventure
 Developer credit: broken_crown_1
 Setting: Nova Heights, a fictional coastal city.
 
 ## Core promise
 
-ROOFTYX is an open-world action-adventure whose signature is expressive parkour. Parkour is the primary way to read, cross and master the city, but the player can also investigate, sneak, rescue people, hack fictional devices, race, drive, help residents and confront threats. Missions should support multiple solutions whenever practical: rooftop route, street route, stealth route or direct action.
+ROOFTYX is a realistic open-world action-adventure set in Nova Heights. The city is the central experience: exploration, driving, missions, characters, combat, police response, economy, properties and environmental life are all core systems. Parkour is one movement system among several, not the game's identity or the only way to experience the world. Missions should support multiple solutions whenever practical: rooftop route, street route, driving route, stealth route or direct action.
 
 ## Story premise
 
@@ -37,35 +37,20 @@ The central conflict is not simply to defeat a villain. Kai must decide how to e
 | Mina Al-Mansoor | Radio host | Broadcasts verified reports and gives city-wide leads. |
 | Dante “Fuse” Cole | Rooftop courier | Knows hidden routes, shortcuts and rooftop time trials. |
 
-## Three-act main campaign
+## Eight-chapter main campaign
 
-### Act I — The City Has Eyes
-1. **First Jump** — Kai tests a delivery route in Old District; teaches movement and safe landings.
-2. **A Voice in Static** — Maya extracts a damaged recording that contains Noah's voice.
-3. **Old District Witness** — Kai finds a resident who saw a VANTEX vehicle near Noah's last known route.
-4. **Rival on the Roof** — Jax challenges Kai to a rooftop time trial; winning earns access to his courier network.
-5. **The Quiet Camera** — Reach a rooftop relay and photograph a hidden surveillance camera without triggering an alert.
-6. **The Journalist** — Escort Elena through a crowded market while preserving her source's anonymity.
+The Claude story outline is the approved narrative foundation. The following chapter summaries define the campaign direction; individual mission scripts, dialogue, cinematics and gameplay triggers are still being implemented.
 
-### Act II — Beneath the Skyline
-7. **Ghost Signal** — Follow Noah's recorded route using a ghost replay and identify a signal dead zone.
-8. **No Trespass** — Enter an abandoned warehouse using a roof hatch, loading entrance or distraction.
-9. **Night Shift** — Infiltrate a VANTEX service floor; disable fictional security relays or avoid guards.
-10. **The Clinic Run** — Deliver medical supplies across a district under a temporary road closure.
-11. **Dockside Echoes** — Help Leon trace a suspicious shipment; choose stealth, evidence gathering or a timed chase.
-12. **False Alarm** — Help Sgt. Shaw identify a staged emergency and stop panic spreading through the district.
-13. **The Broken Key** — Rico repairs a vehicle and gives Kai access to an industrial service road.
-14. **Jax's Choice** — Jax must choose between a VANTEX contract and protecting the runner community.
-15. **The Deep Archive** — Maya and Kai enter an underground data room to recover a copy of Noah's evidence.
+1. **Cold Rooftops** — Kai Reed begins tracing Noah's disappearance through the rooftops and first clues in Old Town.
+2. **Harbor Shadows** — The investigation reaches the harbor, dock workers and criminal groups operating around suspicious shipments.
+3. **Engines of Chaos** — Vehicles, mechanics, street races and rivalries open new routes through the city.
+4. **Behind the Glass** — Kai, Maya and Elena investigate VANTEX Corporation and the hidden purpose of PROJECT SKYLINE.
+5. **Broken Badge** — Police corruption and conflicting loyalties force Kai to distinguish real public danger from manipulation.
+6. **Beyond the City** — The investigation moves into the forest and mountains, where Kai discovers that Noah is still alive.
+7. **City Under Siege** — VANTEX escalates its operation; Kai must build alliances across districts and protect residents.
+8. **The Last Dawn** — The final confrontation exposes PROJECT SKYLINE; player choices shape the city and the ending.
 
-### Act III — Open the City
-16. **The Safe Route** — Coordinate residents and create safe routes around a VANTEX lockdown.
-17. **Glass and Gravity** — Reach the upper levels of the VANTEX tower using exterior parkour and interior service passages.
-18. **Noah Found** — Rescue Noah from a hidden research site; combat is avoidable with preparation and stealth.
-19. **Broadcast Window** — Protect Elena and Mina while evidence is transmitted to independent outlets.
-20. **Project SKYLINE** — Disable the system's control core and choose what evidence to release.
-21. **A City Decides** — The final choice affects public trust, district support and which allies remain close.
-22. **After the Signal** — Epilogue reflecting the player's decisions; unlocks free-roam activities and advanced Noah route challenges.
+The story must preserve the original character relationships and motivations. Gemini's additional ideas are supporting material, not replacements for Claude's story foundation.
 
 ## Side-mission chains
 
@@ -79,6 +64,21 @@ The central conflict is not simply to defeat a villain. Kai must decide how to e
 - **Neighbourhood Requests (repeatable):** lost items, escort, emergency supplies, photo proof and small rescue events.
 
 Every authored mission should record: mission ID, giver, district, start condition, objective steps, optional approach, failure / retry rule, reward, unlocks and saved completion state.
+
+## Nova Heights districts
+
+The connected city is planned around eight major districts:
+
+1. Downtown
+2. Old Town
+3. Harbor
+4. Industrial Zone
+5. Residential District
+6. Rich District
+7. Forest & Mountains
+8. Underground
+
+Each district needs a distinct street layout, architecture, population, activities, landmarks and story role. Interiors should be selected for gameplay purpose rather than added as empty shells.
 
 ## Districts and points of interest
 
