@@ -1,48 +1,52 @@
-# ROOFTYX: City Parkour
+# ROOFTYX — Open World Action Adventure
 
-ROOFTYX is a mobile-first 3D open-world parkour game for Android. The project started from the goal of a realistic open-world parkour multiplayer game and is being developed in playable stages.
+**Developer:** `broken_crown_1`  
+**World:** Nova Heights  
+**Platform target:** Android APK  
+**Engine:** Three.js + Vite + Capacitor
 
-## Current city-life test build
+ROOFTYX is a realistic open-world action-adventure. Parkour is one movement system among several; it is not the game's overall identity. The intended experience combines city exploration, driving, missions, characters, combat, police response, economy, properties and a living environment.
 
-- Third-person and first-person camera.
-- Touch joystick and mobile parkour controls: run, sprint, jump, vault, climb, wall-run, ledge-grab, slide and roll.
-- A 3D city blockout with streets, buildings, rooftops, parkland, obstacles and a mini/full map.
-- Six ambient pedestrians walking through the city.
-- A public-city multiplayer experiment using Supabase Realtime Presence for online status and Broadcast for player movement. It needs testing with two or more devices; matchmaking, teams and private rooms are not yet complete.
-- Dynamic day/night cycle, sunrise/sunset, clouds, rain and fog.
-- Green gem pickups, a local outfit store, six starter outfits and a daily reward wheel.
-- Player profile name and photo; Google, Facebook and Discord OAuth buttons; cloud profile save when the corresponding Supabase providers and profile table are configured.
-- Graphics presets from Low to Extreme.
-- A frame-rate slider from 30 to 120 FPS, plus an unlimited/no-game-side-cap option. These are targets; the device and screen determine actual FPS.
-- Adjustable touch-button positions, button size, opacity and joystick size.
-- Local play remains available without signing in.
+## Implemented foundations
 
-## Android builds and direct portal publishing
+- Third-person player controller with running, sprinting, jumping, vaulting, climbing, wall-running, ledge-grabbing, sliding and rolling.
+- Existing realistic player model and Android touch controls.
+- A central 3D city prototype, minimap/full map, rooftops, roads, buildings and selected detailed building assets.
+- Dynamic time of day, sunrise/sunset, clouds, rain, fog and an expanded reflective canal/waterfront.
+- Dynamic world streaming: nearby outer-city cells are loaded, distant cells are unloaded, and new chunks are paced across frames to reduce large synchronous frame spikes.
+- Ambient pedestrians, a starter police/wanted-response foundation, and a living-city pass with family groups, guardians, park/school grounds, pets, woodland animals and birds.
+- Starter story objectives, a separate Noah clue chain, a cash wallet and local outfit progression.
+- Supabase authentication/profile foundation and an early online presence/player-position experiment.
 
-The workflow `.github/workflows/rooftyx-android.yml` builds a test APK after changes to the game repository. It bundles the Three.js game engine and dependencies into the APK, builds with Capacitor, signs with the persistent test/debug key, uploads the APK artifact and publishes a GitHub release.
+## Story and mission status
 
-The FunkShelf repository contains the **Sync ROOFTYX release to The Trackers portal** workflow. It checks for the newest ROOFTYX APK release every five minutes, writes `docs/rooftyx.json`, and the portal deployment workflow publishes the updated download button to Cloudflare Pages. A successful new APK build therefore appears on THE TRACKERS automatically after the sync and site deployment complete.
+The project has a written story bible with the eight-chapter Kai Reed / Noah Reed / VANTEX storyline and a larger cast. The playable build does **not** yet contain the full eight-chapter campaign, all planned characters, cinematic scenes, dialogue trees or the complete mission set. The current in-game mission logic is an early prototype and must not be confused with the full written campaign.
 
-The current test key is stored as a GitHub Actions artifact named `rooftyx-debug-signing-key`. Keep a private copy. It is a debug/test key, not a Play Store production signing key.
+## World design and planned districts
 
-## Next development stages
+Nova Heights is planned as eight connected areas: Downtown, Old Town, Harbor, Industrial Zone, Residential District, Rich District, Forest & Mountains, and Underground. The current build is still a prototype city; complete imported district scenes, realistic connected roads and all eight finished areas have not yet been integrated.
 
-1. Test the public city with multiple Android devices and verify that online avatars appear and move.
-2. Complete matchmaking, teams, invitations and code-based private rooms.
-3. Expand the city with more districts, rooftops, parkour routes, checkpoints and challenges.
-4. Add missions, progression, achievements and more cosmetics.
-5. Add sound effects, music controls and richer visual effects.
-6. Optimize rendering, memory and thermal behavior on low-end Android phones.
+## Android builds and publishing
 
-## Known limitations
+- The Android project is built with Capacitor.
+- The package ID is `com.thetrackers.rooftyx`.
+- Builds are signed using the preserved project key; compatible in-place updates depend on retaining that key.
+- The FunkShelf repository synchronizes published ROOFTYX APK releases to The Trackers Cloudflare Pages portal after the APK and metadata checks succeed.
 
-This is an evolving prototype, not a finished commercial open-world game. The public multiplayer experiment depends on the Supabase Realtime service being available for the project and still needs real multi-device testing. Team creation and private rooms are not yet server-backed. Frame-rate values are caps/targets, not guaranteed output. High/Extreme graphics can overheat or slow weaker devices.
+## Known limitations / next work
 
-## Run locally
+1. Import and connect real district scene kits locally; the current outer streaming cells still include procedural blockout buildings.
+2. Vendor the family and wildlife GLBs locally; the current first pass loads them from a publisher CDN and uses static meshes with group-level movement.
+3. Build the full Kai/Noah/VANTEX campaign, named character appearances, dialogue, cinematic sequences and authored missions.
+4. Expand driving, traffic, police, combat, economy and property systems into complete playable features.
+5. Add server-backed mission progress and richer multiplayer only after the single-player world is stable.
+6. Test the Android APK on real devices for gameplay, performance, memory, installation and in-place updates.
+
+## Development checks
 
 ```sh
 npm install
 npm run build
 ```
 
-Vite writes the bundled assets to `www/`.
+The web build validates the Vite bundle; it does not replace real Android gameplay testing.
