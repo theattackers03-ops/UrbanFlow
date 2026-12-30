@@ -119,10 +119,12 @@ export class MapRouteTracker {
 
 export class SurfaceTrackSystem {
   constructor({THREE,scene,maxPoints=64,maxStrips=48}={}) {
-    this.THREE=THREE;this.scene=scene;this.maxPoints=clamp(maxPoints|0,12,180);this.maxStrips=clamp(maxStrips|0,8,120);this.strips=new Map();this.enabled=true;
+    this.THREE=THREE;this.scene=scene;this.maxPoints=clamp(maxPoints|0,12,180);this.maxStrips=clamp(maxStrips|0,8,120);this.strips=new Map();this.finished=[];this.enabled=true;
     this.materials={dirt:new THREE.MeshBasicMaterial({color:0x4a392b,transparent:true,opacity:.62,side:THREE.DoubleSide,depthWrite:false}),sand:new THREE.MeshBasicMaterial({color:0x8a7654,transparent:true,opacity:.48,side:THREE.DoubleSide,depthWrite:false}),grass:new THREE.MeshBasicMaterial({color:0x344a31,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false}),asphalt:new THREE.MeshBasicMaterial({color:0x15191b,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false})};
   }
+  _finish(key){const s=this.strips.get(key);if(!s)return;this.strips.delete(key);this.finished.push(s);while(this.finished.length>this.maxStrips){const old=this.finished.shift();this.scene.remove(old.mesh);old.mesh.geometry.dispose()}}
   _newStrip(key,surface){
+    const previous=this.strips.get(key);if(previous)this._finish(key);
     const geometry=new this.THREE.BufferGeometry();
     const mesh=new this.THREE.Mesh(geometry,this.materials[surface]||this.materials.asphalt);mesh.frustumCulled=false;mesh.renderOrder=3;mesh.name='ROOFTYX tyre trace';this.scene.add(mesh);
     const strip={key,surface,points:[],mesh};this.strips.set(key,strip);
@@ -133,7 +135,7 @@ export class SurfaceTrackSystem {
   pushSample(vehicleId,wheelIndex,sample){
     if(!this.enabled)return;
     const key=String(vehicleId)+':'+wheelIndex;
-    if(!sample||sample.grounded===false||!finitePoint(sample.position)){this.strips.delete(key);return}
+    if(!sample||sample.grounded===false||!finitePoint(sample.position)){this._finish(key);return}
     const surface=['dirt','sand','grass','asphalt'].includes(sample.surface)?sample.surface:'asphalt';
     let strip=this.strips.get(key);
     if(!strip||strip.surface!==surface)strip=this._newStrip(key,surface);
@@ -147,14 +149,14 @@ export class SurfaceTrackSystem {
     const indices=[];for(let i=0;i<strip.points.length-1;i++){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
     const old=strip.mesh.geometry;const geometry=new this.THREE.BufferGeometry();geometry.setAttribute('position',new this.THREE.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);geometry.computeVertexNormals();strip.mesh.geometry=geometry;old.dispose();
   }
-  clear(){for(const key of [...this.strips.keys()])this._remove(key)}
+  clear(){for(const key of [...this.strips.keys()])this._remove(key);for(const s of this.finished){this.scene.remove(s.mesh);s.mesh.geometry.dispose()}this.finished.length=0}
   dispose(){this.clear();for(const m of Object.values(this.materials))m.dispose();this.enabled=false}
 }
 
 export class SurfaceParticleBurst {
   constructor({THREE,scene,maxParticles=72}={}) {
     this.THREE=THREE;this.scene=scene;this.maxParticles=clamp(maxParticles|0,12,220);this.items=[];this.enabled=true;
-    const positions=new Float32Array(this.maxParticles*3);this.geometry=new THREE.BufferGeometry();this.geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    const positions=new Float32Array(this.maxParticles*3);for(let i=0;i<this.maxParticles;i++)positions[i*3+1]=-1000;this.geometry=new THREE.BufferGeometry();this.geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
     this.material=new THREE.PointsMaterial({color:0xc5b49a,size:.19,transparent:true,opacity:.78,depthWrite:false,sizeAttenuation:true});
     this.points=new THREE.Points(this.geometry,this.material);this.points.frustumCulled=false;this.points.visible=false;scene.add(this.points);
     this.velocities=Array.from({length:this.maxParticles},()=>new THREE.Vector3());this.life=new Float32Array(this.maxParticles);this.maxLife=new Float32Array(this.maxParticles);this.cursor=0;
@@ -222,7 +224,7 @@ export function attachGlassWater(existingWater,{enabled=false}={}) {
     return true;
   };
   if(enabled)setEnabled(true);
-  return {available:true,setEnabled,get enabled(){return active},dispose:()=>setEnabled(false)};
+  return {available:true,setEnabled,get enabled(){return active},tintGoldenHour(color,strength=0){if(!uniforms.waterColor?.value||!color)return false;const tint=uniforms.waterColor.value.clone();tint.lerp(color,clamp(strength,0,.16));uniforms.waterColor.value.copy(tint);return true},dispose:()=>setEnabled(false)};
 }
 
 export class RooftyxMasterController {
@@ -234,7 +236,7 @@ export class RooftyxMasterController {
     this.particles=new SurfaceParticleBurst({THREE,scene});
     this.audio=new TireSurfaceAudio();
     this.water=attachGlassWater(canal,{enabled:localStorage.getItem('rooftyx_glass_water')==='true'});
-    this.getDistrictAt=getDistrictAt;this.vehicles=new Map();this.lastPlayerSighting=null;this.disposed=false;this.streamAccumulator=0;
+    this.getDistrictAt=getDistrictAt;this.vehicles=new Map();this.lastPlayerSighting=null;this.disposed=false;this.routeAccumulator=0;
     this.toggles={cityMemory:localStorage.getItem('rooftyx_city_memory')!=='false',glassWater:localStorage.getItem('rooftyx_glass_water')==='true',tireTracks:localStorage.getItem('rooftyx_tire_tracks')!=='false',tireParticles:localStorage.getItem('rooftyx_tire_particles')!=='false',tireAudio:localStorage.getItem('rooftyx_tire_audio')!=='false',routeGuidance:localStorage.getItem('rooftyx_route_guidance')!=='false',goldenHourWaterTint:localStorage.getItem('rooftyx_golden_water_tint')!=='false'};
     this.quality={
       get preset(){return qualityHooks.getQuality?.()||'high'},
@@ -276,7 +278,7 @@ export class RooftyxMasterController {
     this.legacyHooks.onStreamUpdate?.(step,context);
     this.legacyHooks.onLivingCityUpdate?.(step,context);
     this.memory.update(step);this.particles.update(step);
-    if(this.toggles.routeGuidance&&this.routes.destination)this.routes.updatePlayer(context.position||this.player?.position);
+    this.routeAccumulator+=step;if(this.toggles.routeGuidance&&this.routes.destination&&this.routeAccumulator>=.35){this.routeAccumulator=0;this.routes.updatePlayer(context.position||this.player?.position)}
     for(const [id,v] of this.vehicles){
       if(!v.isActive?.()){this.vehicles.delete(id);continue}
       const samples=v.getWheelSamples?.()||[];
@@ -287,9 +289,8 @@ export class RooftyxMasterController {
       }
       const audio=v.getAudioState?.();if(audio&&this.toggles.tireAudio)this.audio.updateFromVehicle(audio);
     }
-    if(this.toggles.goldenHourWaterTint&&this.water.available&&this.renderer&&this.scene){
-      const uniforms=this.water&&this.scene; // Existing environment owns sun/time; only tint the existing canal surface.
-      if(uniforms&&this.renderer) { /* intentionally no second light, fog or water mesh */ }
+    if(this.toggles.goldenHourWaterTint&&this.water.available&&context.sunColor){
+      const c=context.sunColor;const warmth=clamp((c.r-c.b)*.18,0,.12);this.water.tintGoldenHour(c,warmth);
     }
   }
   dispose(){
