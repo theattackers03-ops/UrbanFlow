@@ -949,7 +949,7 @@ function drawMap(canvas,large=false){
  for(let i=0;i<10;i++){const p=(i+1)*w/11;ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke()}
  ctx.fillStyle='#83918b';for(let i=0;i<10;i++){let x=(i*73+38)%w,y=(i*97+61)%h;ctx.fillRect(x,y,w*.075,h*.075)}
  ctx.fillStyle='#d3b27c';for(const o of obstacles){const p=mapCoords(o.x,o.z,w,h);ctx.fillRect(p.x-(large?5:2),p.y-(large?5:2),large?10:4,large?10:4)}
- if(targetWaypoint){
+ if(targetWaypoint&&window.rooftyxMasterController?.quality.toggles.routeGuidance!==false){
   const route=window.rooftyxMasterController?.routes.getRoute();
   const points=route?.points?.length?route.points:[{x:player.position.x,z:player.position.z},targetWaypoint];
   ctx.save();ctx.strokeStyle=route?.type==='road'?'#62ffd0':'#f0a34a';ctx.lineWidth=large?7:3;ctx.setLineDash(large?[13,9]:[5,4]);ctx.beginPath();
@@ -978,7 +978,7 @@ function setWaypointFromMap(e,canvas){
 }
 mapThumb.onclick=()=>{drawMap(mapLarge,true);mapFull.classList.add('open')};
 mapLarge.addEventListener('click',e=>setWaypointFromMap(e,mapLarge));
-document.querySelector('#clearWaypoint').onclick=()=>{targetWaypoint=null;updateWaypointUI();drawMap(mapMini);drawMap(mapLarge,true);toast('Destination cleared')};
+document.querySelector('#clearWaypoint').onclick=()=>{targetWaypoint=null;window.rooftyxMasterController?.routes.clear();updateWaypointUI();drawMap(mapMini);drawMap(mapLarge,true);toast('Destination cleared')};
 document.querySelector('#mapClose').onclick=()=>mapFull.classList.remove('open');
 let layout=JSON.parse(localStorage.getItem('rooftyx_controls')||'{}');
 const savedTargetFPS=localStorage.getItem('rooftyx_targetfps');
