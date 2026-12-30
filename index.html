@@ -130,6 +130,7 @@ import { Water } from 'three/addons/objects/Water.js';
 import { createClient } from '@supabase/supabase-js';
 import { createWorldStreamer } from './world-streaming.js';
 import { createLivingCity } from './living-city.js';
+import { mountRooftyxSystems } from './rooftyx-systems.js';
 const SUPABASE_URL='https://flccgnvgruahtmwqszmy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Sc53TP-bIBFHh6zwMRlZIg_lH_lGi33';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -1147,5 +1148,18 @@ function beginRooftyxLoading(){
 }
 setTimeout(beginRooftyxLoading,4300);
 
+mountRooftyxSystems({
+ THREE, player, supabase,
+ getMoney:()=>money,
+ setMoney:value=>{money=Math.max(0,Math.floor(Number(value)||0));localStorage.setItem('rooftyx_money',String(money));document.querySelector('#moneyCount').textContent=money.toLocaleString();persist()},
+ getWantedLevel:()=>wantedLevel,
+ getWeather:()=>currentWeather,
+ getCurrentUser:()=>currentUser,
+ getCityOnline:()=>cityOnline,
+ getPlayerId:()=>localPlayerId,
+ getPlayerName:()=>profileName,
+ getQuality:()=>quality,
+ toast
+});
 applyRooftyxLanguage(rooftyxLanguage,false);
 </script></body></html>
