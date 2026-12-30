@@ -1190,6 +1190,9 @@ const masterController=new RooftyxMasterController({
  }
 });
 window.rooftyxMasterController=masterController;
+window.rooftyxCityMemory=masterController.memory;
+window.ROOFTYX_ADJUST_DISTRICT_TRUST=(district,delta)=>masterController.memory.adjustDistrictTrust(district,delta);
+window.ROOFTYX_RECORD_CITY_TRACE=trace=>masterController.memory.recordTrace(trace);
 window.ROOFTYX_REGISTER_PLAYER_VEHICLE=vehicle=>masterController.registerVehicle(vehicle);
 window.ROOFTYX_SET_ROAD_GRAPH=graph=>masterController.routes.setRoadGraph(graph);
 function mountMasterWorldSettings(){
