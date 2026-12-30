@@ -14,6 +14,7 @@ export class CityMemorySystem {
     this.traces=[];
     this.lastSighting=null;
     this.districtTrust=new Map();
+    try{const saved=JSON.parse(localStorage.getItem('rooftyx_district_trust')||'{}');for(const [district,value] of Object.entries(saved))this.districtTrust.set(district,clamp(Number(value)||0,0,100))}catch{}
     this.clock=0;
     this.enabled=true;
   }
@@ -31,6 +32,7 @@ export class CityMemorySystem {
     const safeSource=allowed.has(source)?source:'unknown';
     this.lastSighting={pos:clonePoint(pos),district:String(district).slice(0,60),source:safeSource,age:0,ttl:this.sightingTTL};
     this.recordTrace({pos,district,type:'sighting',source:safeSource,ttl:this.sightingTTL});
+    this.adjustDistrictTrust(district,-1);
     this.onSighting({...this.lastSighting,pos:{...this.lastSighting.pos}});
     return this.lastSighting;
   }
@@ -38,6 +40,7 @@ export class CityMemorySystem {
     const key=String(district||'Unknown').slice(0,60);
     const next=clamp(Number(value)||0,0,100);
     this.districtTrust.set(key,next);
+    try{localStorage.setItem('rooftyx_district_trust',JSON.stringify(Object.fromEntries(this.districtTrust)))}catch{}
     return next;
   }
   adjustDistrictTrust(district,delta) {
@@ -231,7 +234,7 @@ export function attachGlassWater(existingWater,{enabled=false}={}) {
 export class RooftyxMasterController {
   constructor({THREE,scene,renderer,player,canal,legacyHooks={},roadGraph=null,getDistrictAt=()=> 'Unknown',qualityHooks={}}={}) {
     this.THREE=THREE;this.scene=scene;this.renderer=renderer;this.player=player;this.legacyHooks=legacyHooks;this.qualityHooks=qualityHooks;
-    this.memory=new CityMemorySystem({onSighting:s=>{this.lastPlayerSighting={...s,pos:{...s.pos}}}});
+    this.memory=new CityMemorySystem({onSighting:s=>{this.lastPlayerSighting={...s,pos:{...s.pos}};globalThis.dispatchEvent?.(new CustomEvent('rooftyx:city-memory-sighting',{detail:s}))}});
     this.routes=new MapRouteTracker({roadGraph});
     this.tracks=new SurfaceTrackSystem({THREE,scene});
     this.particles=new SurfaceParticleBurst({THREE,scene});
