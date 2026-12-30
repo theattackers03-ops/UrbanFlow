@@ -585,7 +585,9 @@ function updateWantedHud(now=performance.now()){
 }
 function raiseCityAlert(kind='disturbance',position=null){
  const now=performance.now(),levels={disturbance:1,assault:2,theft:2,weapon:3,explosion:4,major:5,gunshot:3};
- if(now-lastCityAlert<650&&kind!=='major')return;
+ const requestedLevel=levels[kind]||1;
+ // Ignore rapid duplicate reports, but never suppress a more serious escalation.
+ if(now-lastCityAlert<650&&requestedLevel<=wantedLevel&&kind!=='major')return;
  lastCityAlert=now;
  const point=position&&Number.isFinite(position.x)&&Number.isFinite(position.z)?position:player.position;
  cityAlertPosition=new THREE.Vector3(point.x,0,point.z);
