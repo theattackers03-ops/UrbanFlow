@@ -172,6 +172,7 @@ export class SurfaceParticleBurst {
     }
     this.points.visible=true;this.geometry.attributes.position.needsUpdate=true;
   }
+  clear(){this.life.fill(0);const a=this.geometry.attributes.position.array;for(let i=0;i<this.maxParticles;i++)a[i*3+1]=-1000;this.geometry.attributes.position.needsUpdate=true;this.points.visible=false}
   update(dt){
     if(!this.enabled)return;const a=this.geometry.attributes.position.array;let any=false;
     for(let i=0;i<this.maxParticles;i++){if(this.life[i]<=0)continue;any=true;this.life[i]=Math.max(0,this.life[i]-clamp(dt,0,.1));const k=i*3,v=this.velocities[i];v.y-=5*dt;a[k]+=v.x*dt;a[k+1]+=v.y*dt;a[k+2]+=v.z*dt;if(this.life[i]<=0){a[k+1]=-1000}}
@@ -258,8 +259,8 @@ export class RooftyxMasterController {
     this.toggles[key]=!!value;localStorage.setItem('rooftyx_'+({cityMemory:'city_memory',glassWater:'glass_water',tireTracks:'tire_tracks',tireParticles:'tire_particles',tireAudio:'tire_audio',routeGuidance:'route_guidance',goldenHourWaterTint:'golden_water_tint'}[key]),String(!!value));
     if(key==='glassWater')this.water.setEnabled(!!value);
     if(key==='cityMemory')this.memory.enabled=!!value;
-    if(key==='tireTracks')this.tracks.enabled=!!value;
-    if(key==='tireParticles')this.particles.enabled=!!value;
+    if(key==='tireTracks'){this.tracks.enabled=!!value;if(!value)this.tracks.clear()}
+    if(key==='tireParticles'){this.particles.enabled=!!value;if(!value)this.particles.clear()}
     if(key==='tireAudio')this.audio.setMuted(!value);
     return true;
   }
