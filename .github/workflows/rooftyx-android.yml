@@ -144,9 +144,14 @@ jobs:
           color_file.write_text('''<resources><color name="rooftyx_icon_background">#07131B</color></resources>''')
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           text = manifest.read_text()
-          text, count = re.subn(r'(<application\b[^>]*)(>)', r'\1 android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"\2', text, count=1)
-          if count != 1:
-              raise SystemExit("Could not set Android application launcher icon")
+          text, icon_count = re.subn(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', text, count=1)
+          if icon_count == 0:
+              text, icon_count = re.subn(r'(<application\b[^>]*)(>)', r'\1 android:icon="@mipmap/ic_launcher"\2', text, count=1)
+          text, round_count = re.subn(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', text, count=1)
+          if round_count == 0:
+              text, round_count = re.subn(r'(<application\b[^>]*)(>)', r'\1 android:roundIcon="@mipmap/ic_launcher_round"\2', text, count=1)
+          if icon_count != 1 or round_count != 1:
+              raise SystemExit("Could not set Android application launcher icon attributes")
           manifest.write_text(text)
           print("ROOFTYX launcher icon installed for legacy and adaptive Android launchers.")
           PY
